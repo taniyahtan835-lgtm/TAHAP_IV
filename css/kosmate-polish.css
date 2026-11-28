@@ -1,0 +1,270 @@
+/* ==========================================================
+   KOSMATE UI POLISH
+   Mengatur penyempurnaan tampilan antarmuka, tipografi,
+   kartu informasi, lebar halaman, dan animasi.
+   ========================================================== */
+
+/* Mengatur box-sizing agar ukuran elemen termasuk padding dan border */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Mengaktifkan efek scroll yang bergerak secara halus */
+html { scroll-behavior: smooth; }
+
+/* Menghaluskan tampilan teks dan mengoptimalkan keterbacaan */
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+/* Memastikan elemen utama tidak memiliki lebar minimum yang menyebabkan overflow */
+.main, .content, .stats, .admin-stat-grid, .grid-2, .grid-3, .grid-4, .card, .prop, .stat, .admin-panel { min-width: 0; }
+
+/* Membuat area konten menggunakan seluruh lebar yang tersedia */
+.content { width: 100%; max-width: none; }
+
+/* Mencegah angka statistik terpotong dengan mengatur tinggi baris minimum */
+.stats, .admin-stat-grid { grid-auto-rows: minmax(112px,auto); align-items: stretch; }
+
+/* Menampilkan tiga kolom statistik dengan ukuran yang fleksibel */
+.stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+
+/* Menampilkan empat kolom ketika statistik menggunakan class stats-4 */
+.stats.stats-4 { grid-template-columns: repeat(4,minmax(0,1fr)); }
+
+/* Mengatur tampilan kartu statistik agar kontennya fleksibel dan rapi */
+.stat { min-width:0; flex-wrap:wrap; gap:8px 12px; padding: 18px; align-content:center; }
+
+/* Memastikan seluruh elemen di dalam kartu statistik tidak melebihi batas */
+.stat > *, .admin-stat > *, .stat > div { min-width:0; max-width:100%; }
+
+/* Mengatur ukuran, jarak, dan pembungkusan teks angka statistik */
+.stat b, .stat .stat-value, .admin-stat-value { display:block; max-width:100%; font-size:clamp(17px,1.7vw,25px); line-height:1.34; letter-spacing:-.035em; white-space:normal; overflow-wrap:anywhere; word-break:normal; font-variant-numeric:tabular-nums; }
+
+/* Mengatur keterbacaan teks keterangan pada statistik */
+.stat small, .stat span, .admin-stat-label, .admin-stat-note { line-height:1.5; overflow-wrap:anywhere; }
+
+/* Menghilangkan margin kiri pada elemen span statistik */
+.stat span { margin-left:0; }
+
+/* Mengatur tinggi minimum kartu statistik admin dan mencegah konten terpotong */
+.admin-stat { min-height:120px; overflow:visible; }
+
+/* Mengatur jarak dan posisi elemen bagian atas kartu statistik admin */
+.admin-stat-top { gap:8px; align-items:flex-start; }
+
+/* Mencegah ikon statistik admin mengecil secara otomatis */
+.admin-stat-icon { flex:none; }
+
+/* Mengatur ukuran angka pada statistik admin agar responsif */
+.admin-stat-value { font-size:clamp(18px,1.85vw,26px); }
+
+/* Mengatur kartu properti agar tinggi mengikuti isi konten */
+.prop { min-width:0; height:auto; }
+
+/* Memastikan bagian dalam kartu properti tidak mengalami overflow */
+.prop-body, .prop-top, .prop-foot, .prop-actions { min-width:0; }
+
+/* Mengatur teks nama, alamat, fasilitas, dan harga properti agar tidak terpotong */
+.prop-name, .prop-addr, .prop-fac, .price, .prop-body p, .prop-body b, .prop-body strong { max-width:100%; white-space:normal; overflow-wrap:anywhere; line-height:1.5; }
+
+/* Membuat bagian bawah kartu dan tombol dapat berpindah baris */
+.prop-foot, .prop-actions { flex-wrap:wrap; align-items:center; }
+
+/* Mengatur batas lebar tombol pada bagian aksi properti */
+.prop-actions .btn { max-width:none; }
+
+/* Mencegah judul kartu dan halaman keluar dari batas area tampil */
+.card h2, .admin-panel h2, .section-head h2, .page-title, .topbar-title { overflow-wrap:anywhere; line-height:1.35; }
+
+/* Mengatur tabel agar dapat digulir secara horizontal jika terlalu lebar */
+.table-wrap, .admin-table-wrap { width:100%; max-width:100%; overflow-x:auto; }
+
+/* Membuat tabel menggunakan seluruh lebar pembungkusnya */
+.table-wrap table { width:100%; }
+
+/* Mengatur jarak dalam sel tabel dan posisi vertikal teks */
+.data-table th, .data-table td { padding:12px 14px; line-height:1.45; vertical-align:middle; }
+
+/* Mengizinkan teks dalam sel tabel berpindah baris */
+.data-table td { overflow-wrap:anywhere; }
+
+/* Menyamakan jenis font pada tombol, tautan, dan elemen input */
+button, .btn, a, input, select, textarea { font-family:inherit; }
+
+/* Membatasi lebar tombol agar tidak melewati area induknya */
+button, .btn { max-width:100%; }
+
+/* Memberikan garis fokus pada elemen yang dipilih menggunakan keyboard */
+:focus-visible { outline:2px solid #427db8; outline-offset:3px; }
+
+
+/* ==========================================================
+   HALAMAN KELOLA KAMAR
+   Mengatur tampilan halaman pengelolaan kamar agar
+   menggunakan seluruh lebar area konten.
+   ========================================================== */
+
+/* Membuat konten halaman kelola kamar menggunakan lebar penuh */
+body.km-room-page .content { width:100%!important; max-width:none!important; padding:clamp(18px,2.2vw,34px)!important; }
+
+/* Mengatur judul halaman dan tombol agar tersusun secara fleksibel */
+body.km-room-page .content > .section-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; width:100%; }
+
+/* Mengatur bagian informasi judul agar dapat menyesuaikan ruang */
+body.km-room-page .content > .section-head > div { min-width:0; flex:1 1 320px; }
+
+/* Mengatur pembungkus tabel dengan latar putih, border, dan bayangan */
+body.km-room-page .content > .table-wrap { display:block; width:100%!important; max-width:none!important; margin:0; background:#fff; border-radius:14px; border:1px solid #d8e6f4; box-shadow:0 4px 16px #2b41600a; }
+
+/* Membuat tabel menggunakan lebar penuh dengan batas minimum 760px */
+body.km-room-page .content > .table-wrap .data-table { width:100%!important; min-width:760px; border-collapse:collapse; }
+
+/* Memberikan warna latar, warna teks, dan mencegah judul kolom terpotong */
+body.km-room-page .content > .table-wrap .data-table th { background:#eaf3fd; color:#435c78; white-space:nowrap; }
+
+/* Memberikan perubahan warna latar ketika baris tabel diarahkan kursor */
+body.km-room-page .content > .table-wrap .data-table tr:hover td { background:#f8fbff; }
+
+/* Mencegah teks pada kolom terakhir tabel berpindah baris */
+body.km-room-page .content > .table-wrap .data-table td:last-child { white-space:nowrap; }
+
+/* Mengatur lebar modal profil agar menyesuaikan ukuran layar */
+body.km-room-page .profile-modal-backdrop.open .profile-modal { width:min(700px,calc(100vw - 36px))!important; max-width:100%; }
+
+/* Mengatur form kamar menggunakan dua kolom dengan jarak antar elemen */
+body.km-room-page #kmRoomForm { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 16px; }
+
+/* Mencegah elemen field form melewati batas kolom */
+body.km-room-page #kmRoomForm .field { min-width:0; }
+
+/* Mengatur tampilan input dan select pada form kamar */
+body.km-room-page #kmRoomForm .field input, body.km-room-page #kmRoomForm .field select { display:block; width:100%; max-width:100%; border:1px solid #cbdcee; border-radius:9px; padding:11px 12px; min-height:43px; background:#f8fbff; color:#243c58; }
+
+/* Membuat tombol aksi form berada dalam satu baris dan dapat membungkus */
+body.km-room-page #kmRoomForm .actions { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:10px; }
+
+
+/* ==========================================================
+   TRANSISI DAN ANIMASI
+   Mengatur perpindahan halaman, kemunculan elemen,
+   modal, notifikasi, dan efek interaksi.
+   ========================================================== */
+
+/* Mengaktifkan fitur transisi antarhalaman pada browser yang mendukung */
+@view-transition { navigation:auto; }
+
+/* Mengatur animasi ketika halaman lama menghilang */
+::view-transition-old(root) { animation:km-out .16s ease-in both; }
+
+/* Mengatur animasi ketika halaman baru muncul */
+::view-transition-new(root) { animation:km-in .28s cubic-bezier(.22,1,.36,1) both; }
+
+/* Animasi kemunculan elemen dari bawah dengan efek transparansi */
+@keyframes km-in { from { opacity:0; transform:translateY(9px); } to {opacity:1;transform:translateY(0);} }
+
+/* Animasi menghilangnya halaman dengan perubahan transparansi */
+@keyframes km-out { from { opacity:1; } to {opacity:0;} }
+
+/* Animasi elemen muncul secara perlahan sambil bergerak ke atas */
+@keyframes km-rise { from {opacity:0;transform:translateY(13px);} to {opacity:1;transform:translateY(0);} }
+
+/* Animasi modal muncul dengan efek transparansi dan perubahan ukuran */
+@keyframes km-modal { from {opacity:0;transform:translateY(10px) scale(.985);} to {opacity:1;transform:translateY(0) scale(1);} }
+
+/* Animasi kemunculan lapisan latar modal */
+@keyframes km-overlay { from {opacity:0;} to {opacity:1;} }
+
+/* Animasi elemen dropdown muncul dari arah atas */
+@keyframes km-slide-down { from {opacity:0;transform:translateY(-6px);} to {opacity:1;transform:translateY(0);} }
+
+
+/* ==========================================================
+   ANIMASI BERDASARKAN PREFERENSI PERANGKAT
+   Efek gerakan hanya diterapkan jika pengguna tidak
+   mengaktifkan pengaturan pengurangan animasi.
+   ========================================================== */
+
+@media (prefers-reduced-motion:no-preference) {
+
+  /* Memberikan animasi kemunculan pada konten utama dan halaman autentikasi */
+  body.km-motion .main .content, body.km-motion .auth-form, body.km-motion .auth-hero > * { animation:km-rise .36s cubic-bezier(.2,.8,.2,1) both; }
+
+  /* Memperlambat animasi pada elemen hero autentikasi */
+  body.km-motion .auth-hero > * { animation-duration:.46s; }
+
+  /* Memberikan animasi kemunculan pada statistik dan kumpulan kartu */
+  body.km-motion .content > .stats, body.km-motion .content > .admin-stat-grid, body.km-motion .content > .grid-3, body.km-motion .content > .grid-2 { animation:km-rise .42s .05s ease-out both; }
+
+  /* Memberikan transisi halus pada menu, tombol, kartu, dan elemen interaktif */
+  body.km-motion .menu a, body.km-motion .btn, body.km-motion .admin-btn, body.km-motion .action-icon, body.km-motion .admin-icon-btn, body.km-motion .prop, body.km-motion .stat, body.km-motion .admin-stat, body.km-motion .card { transition:transform .19s ease,box-shadow .19s ease,background-color .19s ease,border-color .19s ease; }
+
+  /* Menggeser menu sedikit ke kanan ketika kursor diarahkan */
+  body.km-motion .menu a:hover { transform:translateX(3px); }
+
+  /* Mengangkat tombol sedikit ke atas ketika kursor diarahkan */
+  body.km-motion .btn:hover, body.km-motion .admin-btn:hover { transform:translateY(-2px); }
+
+  /* Memberikan efek mengangkat dan bayangan pada kartu saat diarahkan */
+  body.km-motion .prop:hover, body.km-motion .admin-stat:hover, body.km-motion .stat:hover { transform:translateY(-2px); box-shadow:0 8px 22px #37557915; }
+
+  /* Memberikan animasi kemunculan pada latar modal atau dialog */
+  body.km-motion .profile-modal-backdrop.open, body.km-motion [role="dialog"][open], body.km-motion .modal-backdrop.open { animation:km-overlay .2s ease-out both; }
+
+  /* Memberikan animasi pada isi modal ketika modal dibuka */
+  body.km-motion .profile-modal-backdrop.open .profile-modal, body.km-motion .modal.open .modal-content { animation:km-modal .25s cubic-bezier(.22,1,.36,1) both; }
+
+  /* Memberikan animasi ketika panel notifikasi dan dropdown dibuka */
+  body.km-motion .notif-panel.open, body.km-motion .dd.open .dd-panel { animation:km-slide-down .18s ease-out both; }
+
+  /* Memberikan animasi ketika notifikasi toast ditampilkan */
+  body.km-motion .toast.show { animation:km-slide-down .22s ease-out both; }
+}
+
+
+/* ==========================================================
+   RESPONSIVE DESIGN
+   Mengatur jumlah kolom statistik berdasarkan ukuran layar.
+   ========================================================== */
+
+/* Pada layar maksimal 1150px, statistik menggunakan dua kolom */
+@media(max-width:1150px) { .stats.stats-4, .admin-stat-grid {grid-template-columns:repeat(2,minmax(0,1fr));} }
+
+/* Pada layar maksimal 750px, seluruh statistik menggunakan dua kolom */
+@media(max-width:750px) { .stats, .stats.stats-4, .admin-stat-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;} .stat{padding:14px;} .stat b,.admin-stat-value{font-size:clamp(17px,3vw,23px);} }
+
+/* Pada layar maksimal 480px, statistik dan form kamar menjadi satu kolom */
+@media(max-width:480px) { .stats, .stats.stats-4, .admin-stat-grid{grid-template-columns:1fr!important;} .section-head{gap:12px;} body.km-room-page #kmRoomForm{grid-template-columns:1fr;} body.km-room-page .content > .section-head .btn{width:100%;} }
+
+/* Menonaktifkan hampir seluruh efek animasi jika pengguna memilih reduced motion */
+@media(prefers-reduced-motion:reduce) { *, *::before, *::after {animation-duration:.01ms!important; animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;} }
+
+
+/* ==========================================================
+   TOMBOL SIMPAN KAMAR - TAMBAH KOS STEP 5
+   Mengatur tampilan tombol penyimpanan kamar agar terlihat
+   lebih jelas dan mudah dikenali oleh pengguna.
+   ========================================================== */
+
+/* Mengatur tampilan dasar tombol dengan warna latar biru muda */
+.btn-light{background:#f4f9ff;color:#466481;border:1px solid #cfdceb;box-shadow:0 2px 8px rgba(45,85,125,.08);}
+
+/* Mengubah warna latar dan border ketika tombol diarahkan kursor */
+.btn-light:hover{background:#eaf4ff;border-color:#bcd2ea;}
+
+/* Mengatur posisi tombol simpan kamar dan teks bantu secara vertikal */
+.room-save-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:14px;}
+
+/* Mengatur desain tombol simpan kamar, termasuk ukuran, warna, dan bayangan */
+.btn-room-save{min-height:50px;padding:0 18px;border-radius:12px;font-weight:700;letter-spacing:.01em;background:linear-gradient(180deg,#f7fbff 0%,#ebf5ff 100%);border:1px solid #bfd8ef;color:#2f577f;box-shadow:0 10px 24px rgba(63,111,160,.12);}
+
+/* Mengubah tampilan tombol simpan ketika kursor diarahkan ke tombol */
+.btn-room-save:hover{background:linear-gradient(180deg,#ffffff 0%,#e3f0ff 100%);border-color:#9fc5e9;color:#214d78;box-shadow:0 12px 28px rgba(63,111,160,.16);}
+
+/* Mengatur ukuran teks atau ikon pertama di dalam tombol simpan */
+.btn-room-save span:first-child{font-size:18px;line-height:1;}
+
+/* Mengatur tampilan teks bantuan di bawah tombol simpan kamar */
+.room-save-help{margin:0;color:#6b7f96;font-size:12px;line-height:1.5;}
+
+/* Memberikan pembungkus khusus pada area simpan kamar di langkah kelima wizard */
+.wizard-step[data-wizard="5"] .room-save-wrap{padding:14px 16px;border:1px dashed #c8dbee;border-radius:14px;background:#fbfdff;}
+
+/* Pada layar kecil, tombol simpan memenuhi lebar area dan pembungkus menyesuaikan */
+@media(max-width:640px){.btn-room-save{width:100%;}.wizard-step[data-wizard="5"] .room-save-wrap{align-items:stretch;}}

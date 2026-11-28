@@ -1,0 +1,408 @@
+<!-- Menentukan dokumen menggunakan standar HTML5 dan bahasa Indonesia -->
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+    <!-- Mengatur karakter agar mendukung berbagai huruf dan simbol -->
+    <meta charset="UTF-8">
+
+    <!-- Mengatur tampilan halaman agar responsif pada berbagai ukuran layar -->
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <!-- Menentukan judul halaman yang ditampilkan pada tab browser -->
+    <title>Profil Pemilik | KosMate</title>
+
+    <!-- Menghubungkan Google Fonts untuk menggunakan jenis huruf Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Menghubungkan stylesheet untuk ikon aplikasi -->
+    <link rel="stylesheet" href="../css/icons.css">
+
+    <!-- Menghubungkan stylesheet utama aplikasi KosMate -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- Menghubungkan stylesheet untuk penyempurnaan tampilan KosMate -->
+    <link rel="stylesheet" href="../css/kosmate-polish.css">
+
+    <!-- Menghubungkan stylesheet tambahan untuk autentikasi dan profil pengguna -->
+    <link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+
+<body>
+
+    <!-- Container utama yang membungkus seluruh tampilan aplikasi -->
+    <div class="app">
+
+        <!-- Sidebar sebagai navigasi utama untuk pemilik kos -->
+        <aside class="sidebar">
+
+            <!-- Logo dan nama aplikasi yang mengarah ke halaman dashboard pemilik -->
+            <a class="brand" href="dashboard-pemilik.html">
+                <span class="brand-mark">
+                    <span class="ico i-home lg"></span>
+                </span>
+                <span class="brand-name">KosMate</span>
+            </a>
+
+            <!-- Label untuk bagian menu navigasi utama -->
+            <div class="menu-label">Menu Utama</div>
+
+            <!-- Daftar menu navigasi yang tersedia untuk pemilik kos -->
+            <nav class="menu">
+
+                <!-- Menu untuk membuka halaman beranda pemilik -->
+                <a href="dashboard-pemilik.html" class="">
+                    <span class="ico i-home" aria-hidden="true"></span>
+                    <span>Beranda</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman pengelolaan properti kos -->
+                <a href="kelola-kos-pemilik.html" class="">
+                    <span class="ico i-building" aria-hidden="true"></span>
+                    <span>Kelola Kos</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman pesanan dan data penyewa -->
+                <a href="pesanan-penyewa.html" class="">
+                    <span class="ico i-calendar" aria-hidden="true"></span>
+                    <span>Pesanan/Penyewa</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman laporan pemilik -->
+                <a href="laporan-pemilik.html" class="">
+                    <span class="ico i-chart" aria-hidden="true"></span>
+                    <span>Laporan</span>
+                </a>
+
+                <!-- Menu aktif yang menunjukkan halaman profil sedang dibuka -->
+                <a href="profil-pemilik.html" class="active">
+                    <span class="ico i-user" aria-hidden="true"></span>
+                    <span>Profil</span>
+                </a>
+            </nav>
+
+            <!-- Bagian bawah sidebar yang berisi informasi bantuan dan tombol keluar -->
+            <div class="sidebar-bottom">
+
+                <!-- Informasi mengenai pusat bantuan KosMate -->
+                <div class="sidebar-help soft">
+                    <strong>Pusat bantuan</strong>
+                    Tim KosMate siap membantumu.
+                </div>
+
+                <!-- Tombol untuk keluar dan kembali ke halaman utama aplikasi -->
+                <a class="sidebar-logout" href="../index.html">
+                    <span class="ico i-logout"></span>
+                    <span>Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Bagian utama halaman yang berada di sebelah sidebar -->
+        <div class="main">
+
+            <!-- Header atas yang menampilkan judul halaman dan informasi pengguna -->
+            <header class="topbar">
+
+                <!-- Judul halaman yang sedang dibuka -->
+                <span class="topbar-title">Profil Pemilik</span>
+
+                <!-- Bagian kanan header yang berisi notifikasi dan profil pengguna -->
+                <div class="topbar-right">
+
+                    <!-- Container untuk tombol notifikasi dan panel pemberitahuan -->
+                    <div class="notif-wrap">
+
+                        <!-- Tombol untuk membuka notifikasi -->
+                        <button class="bell has-dot" aria-label="Notifikasi" type="button">
+                            <span class="ico i-bell"></span>
+                        </button>
+
+                        <!-- Tempat menampilkan daftar notifikasi secara dinamis -->
+                        <div class="notif-panel" data-notif-panel></div>
+                    </div>
+
+                    <!-- Informasi akun pemilik yang mengarah ke halaman profil -->
+                    <a class="user-chip" href="profil-pemilik.html">
+
+                        <!-- Inisial nama pemilik yang digunakan sebagai avatar -->
+                        <span class="avatar">BS</span>
+
+                        <!-- Menampilkan nama dan peran pengguna -->
+                        <span class="user-meta">
+                            <b>Budi Santoso</b>
+                            <span>Pemilik Kos</span>
+                        </span>
+
+                        <!-- Ikon panah pada bagian profil pengguna -->
+                        <span class="ico i-chevron-down sm"></span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Konten utama halaman profil pemilik -->
+            <main class="content">
+
+                <!-- Breadcrumb untuk menunjukkan posisi halaman saat ini -->
+                <nav class="crumbs">
+
+                    <!-- Tautan untuk kembali ke halaman beranda -->
+                    <a href="dashboard-pemilik.html">Beranda</a>
+
+                    <!-- Pemisah antara halaman beranda dan halaman profil -->
+                    <span class="sep">/</span>
+
+                    <!-- Menunjukkan halaman yang sedang dibuka -->
+                    <span class="current">Profil Pemilik</span>
+                </nav>
+
+                <!-- Judul utama halaman profil pemilik -->
+                <h1 class="page-title">Profil Pemilik</h1>
+
+                <!-- Deskripsi singkat mengenai halaman profil -->
+                <p class="page-sub">Kelola informasi KosMate dengan mudah.</p>
+
+                <!-- Card utama yang menampilkan identitas dan foto profil pemilik -->
+                <section class="card profile-hero">
+
+                    <!-- Bagian atas profil yang berisi avatar, informasi pengguna, dan tombol ubah foto -->
+                    <div class="profile-top">
+
+                        <!-- Menampilkan inisial nama pemilik sebagai foto profil sementara -->
+                        <span class="avatar-xl">BS</span>
+
+                        <!-- Menampilkan informasi identitas pemilik kos -->
+                        <div>
+
+                            <!-- Nama lengkap pemilik kos -->
+                            <h2>Budi Santoso</h2>
+
+                            <!-- Alamat email pemilik kos -->
+                            <p>budi.santoso@email.com</p>
+
+                            <!-- Keterangan bahwa akun pemilik telah terverifikasi -->
+                            <small>Pemilik Kos Terverifikasi</small>
+                        </div>
+
+                        <!-- Tombol untuk mengubah foto profil -->
+                        <button class="btn" data-profile-action="photo">Ubah Foto</button>
+
+                        <!-- Input untuk memilih file gambar dari perangkat pengguna -->
+                        <input type="file" accept="image/*" id="profilePhotoInput" hidden>
+                    </div>
+                </section>
+
+                <!-- Grid untuk mengatur tata letak informasi profil dan pengaturan akun -->
+                <div class="profile-grid">
+
+                    <!-- Container untuk mengelompokkan informasi pribadi dan alamat -->
+                    <div class="stack">
+
+                        <!-- Card yang menampilkan informasi pribadi pemilik kos -->
+                        <section class="card">
+
+                            <!-- Header informasi pribadi yang berisi judul dan tombol edit -->
+                            <div class="block-head">
+
+                                <!-- Judul bagian informasi pribadi -->
+                                <h2>Informasi Pribadi</h2>
+
+                                <!-- Tombol untuk mengedit informasi pribadi -->
+                                <button class="edit" data-profile-action="personal">Edit</button>
+                            </div>
+
+                            <!-- Grid untuk menampilkan data pribadi pemilik -->
+                            <div class="info-grid">
+
+                                <!-- Informasi nama lengkap pemilik -->
+                                <div class="info">
+                                    <div>
+                                        <small>Nama</small>
+                                        <b>Budi Santoso</b>
+                                    </div>
+                                </div>
+
+                                <!-- Informasi alamat email pemilik -->
+                                <div class="info">
+                                    <div>
+                                        <small>Email</small>
+                                        <b>budi.santoso@email.com</b>
+                                    </div>
+                                </div>
+
+                                <!-- Informasi nomor telepon pemilik -->
+                                <div class="info">
+                                    <div>
+                                        <small>Telepon</small>
+                                        <b>0812 3456 7890</b>
+                                    </div>
+                                </div>
+
+                                <!-- Informasi tanggal lahir pemilik -->
+                                <div class="info">
+                                    <div>
+                                        <small>Tanggal Lahir</small>
+                                        <b>-</b>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Card yang menampilkan alamat tempat tinggal pemilik -->
+                        <section class="card">
+
+                            <!-- Header alamat yang berisi judul dan tombol edit -->
+                            <div class="block-head">
+
+                                <!-- Judul bagian alamat -->
+                                <h2>Alamat</h2>
+
+                                <!-- Tombol untuk mengedit alamat pemilik -->
+                                <button class="edit" data-profile-action="address">Edit</button>
+                            </div>
+
+                            <!-- Menampilkan alamat lengkap pemilik kos -->
+                            <p>Jl. Cendana No. 12, Ternate Tengah, Maluku Utara</p>
+                        </section>
+                    </div>
+
+                    <!-- Card yang berisi berbagai pengaturan akun pemilik -->
+                    <section class="card">
+
+                        <!-- Judul bagian pengaturan akun -->
+                        <h2>Pengaturan Akun</h2>
+
+                        <!-- Container untuk mengelompokkan pilihan pengaturan akun -->
+                        <div class="settings">
+
+                            <!-- Tombol untuk membuka fitur pengubahan kata sandi -->
+                            <button class="set-row" data-profile-action="password">
+
+                                <!-- Ikon gembok untuk pengaturan keamanan kata sandi -->
+                                <span class="ico i-lock"></span>
+
+                                <!-- Informasi menu pengubahan kata sandi -->
+                                <div>
+                                    <b>Ubah Kata Sandi</b>
+                                    <small>Perbarui keamanan akun</small>
+                                </div>
+                            </button>
+
+                            <!-- Pengaturan untuk mengaktifkan atau menonaktifkan notifikasi pesanan -->
+                            <label class="set-row">
+
+                                <!-- Ikon lonceng sebagai penanda pengaturan notifikasi -->
+                                <span class="ico i-bell"></span>
+
+                                <!-- Informasi menu notifikasi pesanan -->
+                                <div>
+                                    <b>Notifikasi Pesanan</b>
+                                    <small>Terima pemberitahuan pesanan</small>
+                                </div>
+
+                                <!-- Switch untuk mengatur status aktif atau nonaktif notifikasi -->
+                                <input class="switch-control" type="checkbox" checked>
+                            </label>
+
+                            <!-- Tombol untuk membuka pengaturan privasi akun -->
+                            <button class="set-row" data-profile-action="privacy">
+
+                                <!-- Ikon perisai sebagai penanda pengaturan keamanan dan privasi -->
+                                <span class="ico i-shield"></span>
+
+                                <!-- Informasi menu privasi akun -->
+                                <div>
+                                    <b>Privasi Akun</b>
+                                    <small>Kelola keamanan dan privasi</small>
+                                </div>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <!-- Footer halaman yang menampilkan informasi hak cipta dan tautan tambahan -->
+            <footer class="footer">
+
+                <!-- Informasi hak cipta aplikasi KosMate -->
+                <span>© 2026 KosMate. Temukan hunian yang tepat.</span>
+
+                <!-- Navigasi tambahan pada bagian footer -->
+                <nav>
+
+                    <!-- Tautan menuju pusat bantuan -->
+                    <a href="#">Pusat bantuan</a>
+
+                    <!-- Tautan menuju kebijakan privasi -->
+                    <a href="#">Kebijakan privasi</a>
+                </nav>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Elemen untuk menampilkan pesan pemberitahuan sementara (toast) -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Background dan container modal untuk menampilkan informasi dalam bentuk pop-up -->
+    <div class="profile-modal-backdrop" id="profileModal">
+        <div class="profile-modal">
+
+            <!-- Tempat untuk menampilkan isi modal secara dinamis menggunakan JavaScript -->
+            <div id="profileModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Menghubungkan JavaScript utama untuk menjalankan fungsi aplikasi -->
+    <script src="../js/main.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk fitur tambahan dan penyempurnaan tampilan -->
+    <script src="../js/enhance.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk memperbaiki fungsi dan tampilan tertentu -->
+    <script src="../js/fixes-v2.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk memperbaiki elemen antarmuka pengguna -->
+    <script src="../js/ui-repairs.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk mengelola notifikasi secara real-time -->
+    <script src="../js/realtime-notifications.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk animasi dan efek gerakan pada KosMate -->
+    <script src="../js/kosmate-motion.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk fitur autentikasi dan pengelolaan profil -->
+    <script src="../js/auth-profile-enhancements.js"></script>
+
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

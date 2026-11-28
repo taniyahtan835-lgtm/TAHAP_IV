@@ -1,0 +1,548 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+  <!-- Mengatur karakter agar mendukung berbagai huruf dan simbol -->
+  <meta charset="UTF-8">
+
+  <!-- Mengatur tampilan halaman agar responsif pada berbagai ukuran layar -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Menentukan judul halaman yang ditampilkan pada tab browser -->
+  <title>Favorit — KosMate</title>
+
+  <!-- Menghubungkan Google Fonts untuk menggunakan font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Menghubungkan stylesheet ikon dan tampilan utama website -->
+  <link rel="stylesheet" href="../css/icons.css">
+  <link rel="stylesheet" href="../css/style.css">
+
+  <!-- Menghubungkan stylesheet tambahan untuk penyempurnaan tampilan website -->
+<link rel="stylesheet" href="../css/kosmate-polish.css"><link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+
+<body class="">
+  <!-- Pembungkus utama seluruh tampilan aplikasi -->
+  <div class="app">
+
+    <!-- Sidebar sebagai navigasi utama aplikasi -->
+    <aside class="sidebar">
+
+      <!-- Logo dan nama brand yang mengarah ke halaman dashboard -->
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark"><span class="ico i-home lg" aria-hidden="true"></span></span>
+        <span class="brand-name">KosMate</span>
+      </a>
+
+      <!-- Judul kelompok menu navigasi -->
+      <div class="menu-label">Menu Utama</div>
+
+      <!-- Daftar menu navigasi untuk pengguna pencari kos -->
+      <nav class="menu" aria-label="Menu utama">
+
+        <!-- Menu untuk membuka halaman beranda -->
+        <a href="dashboard.html"><span class="ico i-home " aria-hidden="true"></span><span>Beranda</span></a>
+
+        <!-- Menu untuk mencari properti atau kos -->
+        <a href="semua-properti.html"><span class="ico i-search " aria-hidden="true"></span><span>Cari Properti</span></a>
+
+        <!-- Menu favorit yang ditandai aktif karena sedang berada di halaman favorit -->
+        <a href="favorit.html" class="active" aria-current="page"><span class="ico i-heart " aria-hidden="true"></span><span>Favorit</span></a>
+
+        <!-- Menu untuk melihat riwayat aktivitas pengguna -->
+        <a href="riwayat.html"><span class="ico i-history " aria-hidden="true"></span><span>Riwayat</span></a>
+
+        <!-- Menu untuk membuka halaman profil pengguna -->
+        <a href="profil.html"><span class="ico i-user " aria-hidden="true"></span><span>Profil</span></a>
+      </nav>
+
+      <!-- Bagian bawah sidebar yang berisi informasi bantuan dan tombol keluar -->
+      <div class="sidebar-bottom">
+
+      <!-- Informasi bantuan untuk pengguna yang membutuhkan bantuan mencari kos -->
+      <div class="sidebar-help soft">
+        <strong>Butuh bantuan mencari?</strong>
+        Tim KosMate siap membantumu.
+        <br><a href="#">Hubungi kami →</a>
+      </div>
+
+        <!-- Tombol untuk keluar dari aplikasi dan kembali ke halaman utama -->
+        <a class="sidebar-logout" href="../index.html"><span class="ico i-logout " aria-hidden="true"></span><span>Keluar</span></a>
+      </div>
+    </aside>
+
+    <!-- Bagian utama aplikasi yang menampung header dan konten halaman -->
+    <div class="main">
+
+      <!-- Header bagian atas halaman favorit -->
+      <header class="topbar">
+
+        <!-- Menampilkan judul halaman saat ini -->
+        <span class="topbar-title">Favorit</span>
+
+        <!-- Bagian kanan header yang berisi notifikasi dan informasi pengguna -->
+        <div class="topbar-right">
+
+          <!-- Pembungkus tombol lonceng dan panel notifikasi -->
+          <div class="notif-wrap">
+
+            <!-- Tombol untuk membuka panel notifikasi -->
+            <button class="bell has-dot" aria-label="Notifikasi" type="button"><span class="ico i-bell" aria-hidden="true"></span></button>
+
+            <!-- Tempat menampilkan daftar notifikasi secara dinamis -->
+            <div class="notif-panel" data-notif-panel></div>
+          </div>
+
+          <!-- Menampilkan informasi akun pengguna yang sedang masuk -->
+          <div class="user-chip">
+            <span class="avatar">AP</span>
+            <span class="user-meta"><b>Andi Pratama</b><span>Pencari Kos</span></span>
+            <span class="ico i-chevron-down sm" aria-hidden="true"></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Bagian konten utama halaman favorit -->
+      <main class="content">
+
+        <!-- Judul utama halaman favorit -->
+        <h1 class="page-title">Favorit</h1>
+
+        <!-- Penjelasan singkat mengenai daftar properti favorit pengguna -->
+        <p class="page-sub">Berikut adalah daftar kos yang telah kamu simpan.</p>
+
+        <!-- Banner informasi mengenai fitur properti favorit -->
+        <div class="banner">
+
+          <!-- Ikon hati sebagai identitas informasi favorit -->
+          <span class="banner-icon"><span class="ico i-heart " aria-hidden="true"></span></span>
+
+          <!-- Judul dan penjelasan singkat pada banner -->
+          <div><b>Kos favoritmu, selalu di sini!</b><span>Kamu bisa melihat, membandingkan, atau langsung menghubungi pemilik kos favoritmu.</span></div>
+
+          <!-- Ikon rumah sebagai elemen dekorasi banner -->
+          <span class="ico i-home end" aria-hidden="true"></span>
+        </div>
+
+        <!-- Menampilkan jumlah properti yang masuk dalam daftar favorit -->
+        <p class="count-line" id="favCount">8 Kos Favorit</p>
+
+        <!-- Grid untuk menampilkan seluruh kartu properti favorit -->
+        <div class="grid-4" id="favGrid">
+
+          <!-- Kartu properti pertama: Kos Melati -->
+          <article class="prop" data-name="Kos Melati">
+
+            <!-- Bagian gambar, kategori, tombol favorit, dan status ketersediaan kos -->
+            <div class="prop-img">
+              <img src="../images/kos-melati.jpg" alt="Kos Melati">
+              <span class="tag">Kos Putri</span>
+
+              <!-- Tombol untuk menghapus Kos Melati dari daftar favorit -->
+              <button class="fav on" aria-label="Hapus dari favorit"><span class="ico i-heart " aria-hidden="true"></span></button>
+
+              <!-- Menampilkan status bahwa kamar kos masih tersedia -->
+              <span class="state" style="position:absolute;left:10px;bottom:10px;padding:2px 8px;border-radius:4px;background:#1e8a68;color:#fff;font-size:9.5px;font-weight:600">Tersedia</span>
+            </div>
+
+            <!-- Bagian informasi dan tindakan pada kartu Kos Melati -->
+            <div class="prop-body">
+
+              <!-- Menampilkan nama kos dan nilai rating -->
+              <div class="prop-top">
+                <a class="prop-name stretch" href="detail-kos.html?kos=melati">Kos Melati</a>
+                <span class="rating"><span class="ico i-star " aria-hidden="true"></span>4,8</span>
+              </div>
+
+              <!-- Menampilkan alamat lokasi Kos Melati -->
+              <div class="prop-addr"><span class="ico i-pin " aria-hidden="true"></span>Jl. Cendana No. 12, Ternate</div>
+
+              <!-- Menampilkan fasilitas yang tersedia pada kos -->
+              <div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div>
+
+              <!-- Menampilkan harga sewa kos per bulan -->
+              <div class="prop-foot"><span class="price">Rp750.000 <small>/bulan</small></span></div>
+
+              <!-- Menampilkan jumlah kamar yang masih tersedia -->
+              <div class="avail" style="margin-top:2px">4 kamar tersedia</div>
+
+              <!-- Tombol untuk menghubungi pemilik dan melihat detail kos -->
+              <div class="prop-actions">
+                <a class="call" href="hubungi-pemilik.html"><span class="ico i-phone sm" aria-hidden="true"></span>Hubungi</a>
+                <a class="btn btn-primary" href="detail-kos.html?kos=melati">Lihat Detail</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kartu properti kedua: Kos Anggrek -->
+          <article class="prop" data-name="Kos Anggrek">
+
+            <!-- Bagian gambar dan informasi status Kos Anggrek -->
+            <div class="prop-img">
+              <img src="../images/kos-anggrek.jpg" alt="Kos Anggrek">
+              <span class="tag">Kos Campur</span>
+
+              <!-- Tombol untuk menghapus Kos Anggrek dari daftar favorit -->
+              <button class="fav on" aria-label="Hapus dari favorit"><span class="ico i-heart " aria-hidden="true"></span></button>
+
+              <!-- Menampilkan status ketersediaan kamar -->
+              <span class="state" style="position:absolute;left:10px;bottom:10px;padding:2px 8px;border-radius:4px;background:#1e8a68;color:#fff;font-size:9.5px;font-weight:600">Tersedia</span>
+            </div>
+
+            <!-- Bagian informasi Kos Anggrek -->
+            <div class="prop-body">
+
+              <!-- Menampilkan nama kos dan rating -->
+              <div class="prop-top">
+                <a class="prop-name stretch" href="detail-kos.html?kos=anggrek">Kos Anggrek</a>
+                <span class="rating"><span class="ico i-star " aria-hidden="true"></span>4,6</span>
+              </div>
+
+              <!-- Menampilkan alamat kos -->
+              <div class="prop-addr"><span class="ico i-pin " aria-hidden="true"></span>Jl. Durian No. 5, Ternate</div>
+
+              <!-- Menampilkan fasilitas yang tersedia -->
+              <div class="prop-fac">AC • Wi-Fi • Parkir</div>
+
+              <!-- Menampilkan harga sewa per bulan -->
+              <div class="prop-foot"><span class="price">Rp600.000 <small>/bulan</small></span></div>
+
+              <!-- Menampilkan jumlah kamar yang tersedia -->
+              <div class="avail" style="margin-top:2px">6 kamar tersedia</div>
+
+              <!-- Tombol untuk menghubungi pemilik dan melihat detail properti -->
+              <div class="prop-actions">
+                <a class="call" href="hubungi-pemilik.html"><span class="ico i-phone sm" aria-hidden="true"></span>Hubungi</a>
+                <a class="btn btn-primary" href="detail-kos.html?kos=anggrek">Lihat Detail</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kartu properti ketiga: Kontrakan Sari -->
+          <article class="prop" data-name="Kontrakan Sari">
+
+            <!-- Bagian gambar, kategori, tombol favorit, dan status kontrakan -->
+            <div class="prop-img">
+              <img src="../images/kontrakan-sari.jpg" alt="Kontrakan Sari">
+              <span class="tag">Kontrakan</span>
+
+              <!-- Tombol untuk menghapus Kontrakan Sari dari daftar favorit -->
+              <button class="fav on" aria-label="Hapus dari favorit"><span class="ico i-heart " aria-hidden="true"></span></button>
+
+              <!-- Menampilkan status bahwa kontrakan hampir penuh -->
+              <span class="state" style="position:absolute;left:10px;bottom:10px;padding:2px 8px;border-radius:4px;background:#d98a1f;color:#fff;font-size:9.5px;font-weight:600">Hampir Penuh</span>
+            </div>
+
+            <!-- Bagian informasi Kontrakan Sari -->
+            <div class="prop-body">
+
+              <!-- Menampilkan nama kontrakan dan rating -->
+              <div class="prop-top">
+                <a class="prop-name stretch" href="detail-kos.html?kos=sari">Kontrakan Sari</a>
+                <span class="rating"><span class="ico i-star " aria-hidden="true"></span>4,9</span>
+              </div>
+
+              <!-- Menampilkan alamat kontrakan -->
+              <div class="prop-addr"><span class="ico i-pin " aria-hidden="true"></span>Jl. Mawar No. 8, Ternate</div>
+
+              <!-- Menampilkan fasilitas kontrakan -->
+              <div class="prop-fac">AC • Wi-Fi • Parkir</div>
+
+              <!-- Menampilkan harga sewa kontrakan per bulan -->
+              <div class="prop-foot"><span class="price">Rp1.500.000 <small>/bulan</small></span></div>
+
+              <!-- Menampilkan jumlah unit yang masih tersedia -->
+              <div class="avail" style="margin-top:2px">2 unit tersedia</div>
+
+              <!-- Tombol untuk menghubungi pemilik dan melihat detail kontrakan -->
+              <div class="prop-actions">
+                <a class="call" href="hubungi-pemilik.html"><span class="ico i-phone sm" aria-hidden="true"></span>Hubungi</a>
+                <a class="btn btn-primary" href="detail-kos.html?kos=sari">Lihat Detail</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kartu properti keempat: Kos Dahlia -->
+          <article class="prop" data-name="Kos Dahlia">
+
+            <!-- Bagian gambar dan status Kos Dahlia -->
+            <div class="prop-img">
+              <img src="../images/kos-dahlia.jpg" alt="Kos Dahlia">
+              <span class="tag">Kos Putra</span>
+
+              <!-- Tombol untuk menghapus Kos Dahlia dari daftar favorit -->
+              <button class="fav on" aria-label="Hapus dari favorit"><span class="ico i-heart " aria-hidden="true"></span></button>
+
+              <!-- Menampilkan status ketersediaan kamar -->
+              <span class="state" style="position:absolute;left:10px;bottom:10px;padding:2px 8px;border-radius:4px;background:#1e8a68;color:#fff;font-size:9.5px;font-weight:600">Tersedia</span>
+            </div>
+
+            <!-- Bagian informasi Kos Dahlia -->
+            <div class="prop-body">
+
+              <!-- Menampilkan nama kos dan rating -->
+              <div class="prop-top">
+                <a class="prop-name stretch" href="detail-kos.html?kos=dahlia">Kos Dahlia</a>
+                <span class="rating"><span class="ico i-star " aria-hidden="true"></span>4,8</span>
+              </div>
+
+              <!-- Menampilkan alamat Kos Dahlia -->
+              <div class="prop-addr"><span class="ico i-pin " aria-hidden="true"></span>Jl. Diponegoro No. 3, Ternate</div>
+
+              <!-- Menampilkan fasilitas kos -->
+              <div class="prop-fac">AC • Wi-Fi • Dapur</div>
+
+              <!-- Menampilkan harga sewa per bulan -->
+              <div class="prop-foot"><span class="price">Rp800.000 <small>/bulan</small></span></div>
+
+              <!-- Menampilkan jumlah kamar yang tersedia -->
+              <div class="avail" style="margin-top:2px">3 kamar tersedia</div>
+
+              <!-- Tombol untuk menghubungi pemilik dan melihat detail kos -->
+              <div class="prop-actions">
+                <a class="call" href="hubungi-pemilik.html"><span class="ico i-phone sm" aria-hidden="true"></span>Hubungi</a>
+                <a class="btn btn-primary" href="detail-kos.html?kos=dahlia">Lihat Detail</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kartu properti kelima: Kos Mawar -->
+          <article class="prop" data-name="Kos Mawar">
+
+            <!-- Bagian gambar dan status Kos Mawar -->
+            <div class="prop-img">
+              <img src="../images/kos-mawar.jpg" alt="Kos Mawar">
+              <span class="tag">Kos Putri</span>
+
+              <!-- Tombol untuk menghapus Kos Mawar dari daftar favorit -->
+              <button class="fav on" aria-label="Hapus dari favorit"><span class="ico i-heart " aria-hidden="true"></span></button>
+
+              <!-- Menampilkan status ketersediaan kamar -->
+              <span class="state" style="position:absolute;left:10px;bottom:10px;padding:2px 8px;border-radius:4px;background:#1e8a68;color:#fff;font-size:9.5px;font-weight:600">Tersedia</span>
+            </div>
+
+            <!-- Bagian informasi Kos Mawar -->
+            <div class="prop-body">
+
+              <!-- Menampilkan nama kos dan rating -->
+              <div class="prop-top">
+                <a class="prop-name stretch" href="detail-kos.html?kos=mawar">Kos Mawar</a>
+                <span class="rating"><span class="ico i-star " aria-hidden="true"></span>4,8</span>
+              </div>
+
+              <!-- Menampilkan alamat Kos Mawar -->
+              <div class="prop-addr"><span class="ico i-pin " aria-hidden="true"></span>Jl. Merdeka No. 6, Ternate</div>
+
+              <!-- Menampilkan fasilitas kos -->
+              <div class="prop-fac">AC • Wi-Fi • Dapur</div>
+
+              <!-- Menampilkan harga sewa per bulan -->
+              <div class="prop-foot"><span class="price">Rp850.000 <small>/bulan</small></span></div>
+
+              <!-- Menampilkan jumlah kamar yang tersedia -->
+              <div class="avail" style="margin-top:2px">2 kamar tersedia</div>
+
+              <!-- Tombol untuk menghubungi pemilik dan melihat detail kos -->
+              <div class="prop-actions">
+                <a class="call" href="hubungi-pemilik.html"><span class="ico i-phone sm" aria-hidden="true"></span>Hubungi</a>
+                <a class="btn btn-primary" href="detail-kos.html?kos=mawar">Lihat Detail</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kartu properti keenam: Kos Sakura -->
+          <article class="prop" data-name="Kos Sakura">
+
+            <!-- Bagian gambar dan status Kos Sakura -->
+            <div class="prop-img">
+              <img src="../images/kos-sakura.jpg" alt="Kos Sakura">
+              <span class="tag">Kos Putri</span>
+
+              <!-- Tombol untuk menghapus Kos Sakura dari daftar favorit -->
+              <button class="fav on" aria-label="Hapus dari favorit"><span class="ico i-heart " aria-hidden="true"></span></button>
+
+              <!-- Menampilkan status ketersediaan kamar -->
+              <span class="state" style="position:absolute;left:10px;bottom:10px;padding:2px 8px;border-radius:4px;background:#1e8a68;color:#fff;font-size:9.5px;font-weight:600">Tersedia</span>
+            </div>
+
+            <!-- Bagian informasi Kos Sakura -->
+            <div class="prop-body">
+
+              <!-- Menampilkan nama kos dan rating -->
+              <div class="prop-top">
+                <a class="prop-name stretch" href="detail-kos.html?kos=sakura">Kos Sakura</a>
+                <span class="rating"><span class="ico i-star " aria-hidden="true"></span>4,7</span>
+              </div>
+
+              <!-- Menampilkan alamat Kos Sakura -->
+              <div class="prop-addr"><span class="ico i-pin " aria-hidden="true"></span>Jl. Pattimura No. 15, Ternate</div>
+
+              <!-- Menampilkan fasilitas kos -->
+              <div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div>
+
+              <!-- Menampilkan harga sewa per bulan -->
+              <div class="prop-foot"><span class="price">Rp700.000 <small>/bulan</small></span></div>
+
+              <!-- Menampilkan jumlah kamar yang tersedia -->
+              <div class="avail" style="margin-top:2px">5 kamar tersedia</div>
+
+              <!-- Tombol untuk menghubungi pemilik dan melihat detail kos -->
+              <div class="prop-actions">
+                <a class="call" href="hubungi-pemilik.html"><span class="ico i-phone sm" aria-hidden="true"></span>Hubungi</a>
+                <a class="btn btn-primary" href="detail-kos.html?kos=sakura">Lihat Detail</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kartu properti ketujuh: Kos Lestari -->
+          <article class="prop" data-name="Kos Lestari">
+
+            <!-- Bagian gambar dan status Kos Lestari -->
+            <div class="prop-img">
+              <img src="../images/kos-lestari.jpg" alt="Kos Lestari">
+              <span class="tag">Kos Campur</span>
+
+              <!-- Tombol untuk menghapus Kos Lestari dari daftar favorit -->
+              <button class="fav on" aria-label="Hapus dari favorit"><span class="ico i-heart " aria-hidden="true"></span></button>
+
+              <!-- Menampilkan status ketersediaan kamar -->
+              <span class="state" style="position:absolute;left:10px;bottom:10px;padding:2px 8px;border-radius:4px;background:#1e8a68;color:#fff;font-size:9.5px;font-weight:600">Tersedia</span>
+            </div>
+
+            <!-- Bagian informasi Kos Lestari -->
+            <div class="prop-body">
+
+              <!-- Menampilkan nama kos dan rating -->
+              <div class="prop-top">
+                <a class="prop-name stretch" href="detail-kos.html?kos=lestari">Kos Lestari</a>
+                <span class="rating"><span class="ico i-star " aria-hidden="true"></span>4,8</span>
+              </div>
+
+              <!-- Menampilkan alamat Kos Lestari -->
+              <div class="prop-addr"><span class="ico i-pin " aria-hidden="true"></span>Jl. Kenari No. 8, Ternate</div>
+
+              <!-- Menampilkan fasilitas kos -->
+              <div class="prop-fac">Wi-Fi • Dapur • Parkir</div>
+
+              <!-- Menampilkan harga sewa per bulan -->
+              <div class="prop-foot"><span class="price">Rp650.000 <small>/bulan</small></span></div>
+
+              <!-- Menampilkan jumlah kamar yang tersedia -->
+              <div class="avail" style="margin-top:2px">4 kamar tersedia</div>
+
+              <!-- Tombol untuk menghubungi pemilik dan melihat detail kos -->
+              <div class="prop-actions">
+                <a class="call" href="hubungi-pemilik.html"><span class="ico i-phone sm" aria-hidden="true"></span>Hubungi</a>
+                <a class="btn btn-primary" href="detail-kos.html?kos=lestari">Lihat Detail</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kartu properti kedelapan: Kos Seruni -->
+          <article class="prop" data-name="Kos Seruni">
+
+            <!-- Bagian gambar dan status Kos Seruni -->
+            <div class="prop-img">
+              <img src="../images/kos-seruni.jpg" alt="Kos Seruni">
+              <span class="tag">Kos Putri</span>
+
+              <!-- Tombol untuk menghapus Kos Seruni dari daftar favorit -->
+              <button class="fav on" aria-label="Hapus dari favorit"><span class="ico i-heart " aria-hidden="true"></span></button>
+
+              <!-- Menampilkan status ketersediaan kamar -->
+              <span class="state" style="position:absolute;left:10px;bottom:10px;padding:2px 8px;border-radius:4px;background:#1e8a68;color:#fff;font-size:9.5px;font-weight:600">Tersedia</span>
+            </div>
+
+            <!-- Bagian informasi Kos Seruni -->
+            <div class="prop-body">
+
+              <!-- Menampilkan nama kos dan rating -->
+              <div class="prop-top">
+                <a class="prop-name stretch" href="detail-kos.html?kos=seruni">Kos Seruni</a>
+                <span class="rating"><span class="ico i-star " aria-hidden="true"></span>4,9</span>
+              </div>
+
+              <!-- Menampilkan alamat Kos Seruni -->
+              <div class="prop-addr"><span class="ico i-pin " aria-hidden="true"></span>Jl. Flamboyan No. 10, Ternate</div>
+
+              <!-- Menampilkan fasilitas kos -->
+              <div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div>
+
+              <!-- Menampilkan harga sewa per bulan -->
+              <div class="prop-foot"><span class="price">Rp900.000 <small>/bulan</small></span></div>
+
+              <!-- Menampilkan jumlah kamar yang tersedia -->
+              <div class="avail" style="margin-top:2px">3 kamar tersedia</div>
+
+              <!-- Tombol untuk menghubungi pemilik dan melihat detail kos -->
+              <div class="prop-actions">
+                <a class="call" href="hubungi-pemilik.html"><span class="ico i-phone sm" aria-hidden="true"></span>Hubungi</a>
+                <a class="btn btn-primary" href="detail-kos.html?kos=seruni">Lihat Detail</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Menghubungkan JavaScript utama untuk menjalankan fungsi aplikasi -->
+  <script src="../js/main.js"></script>
+
+  <!-- Menghubungkan JavaScript untuk meningkatkan interaksi halaman -->
+  <script src="../js/enhance.js"></script>
+
+  <!-- Elemen untuk menampilkan pesan singkat atau pemberitahuan toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Latar belakang dan wadah untuk menampilkan modal profil -->
+<div class="profile-modal-backdrop" id="profileModal">
+  <div class="profile-modal">
+    <!-- Tempat menampilkan isi modal profil secara dinamis -->
+    <div id="profileModalContent"></div>
+  </div>
+</div>
+
+<!-- Menghubungkan JavaScript untuk mengelola notifikasi secara real-time -->
+<script src="../js/realtime-notifications.js"></script>
+
+<!-- Menghubungkan JavaScript untuk mengatur animasi halaman -->
+<script src="../js/kosmate-motion.js"></script>
+
+<!-- Menghubungkan JavaScript tambahan untuk penyempurnaan autentikasi dan profil -->
+<script src="../js/auth-profile-enhancements.js"></script>
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

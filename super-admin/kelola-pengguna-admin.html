@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+    <!-- Mengatur karakter dan tampilan halaman agar responsif di berbagai perangkat. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <!-- Judul halaman yang ditampilkan pada tab browser. -->
+    <title>Kelola Pengguna | KosMate</title>
+
+    <!-- Menghubungkan Google Fonts untuk menggunakan jenis huruf Inter. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Memanggil file CSS untuk ikon dan pengaturan tampilan aplikasi. -->
+    <link rel="stylesheet" href="../css/icons.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/kosmate-revision.css">
+    <link rel="stylesheet" href="../css/kosmate-polish.css">
+    <link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+
+<body>
+    <!-- Pembungkus utama seluruh tampilan aplikasi KosMate. -->
+    <div class="app">
+
+        <!-- Sidebar berisi logo, menu navigasi, pusat bantuan, dan tombol keluar. -->
+        <aside class="sidebar">
+
+            <!-- Logo KosMate yang mengarahkan pengguna ke halaman dashboard admin. -->
+            <a class="brand" href="dashboard-admin.html">
+                <span class="brand-mark">
+                    <span class="ico i-home lg"></span>
+                </span>
+                <span class="brand-name">KosMate</span>
+            </a>
+
+            <!-- Label untuk menunjukkan bahwa menu ini merupakan bagian administrator. -->
+            <div class="menu-label">ADMINISTRATOR</div>
+
+            <!-- Daftar menu navigasi khusus administrator. -->
+            <nav class="menu">
+
+                <!-- Menu untuk membuka halaman dashboard admin. -->
+                <a href="dashboard-admin.html" class="">
+                    <span class="ico">⌂</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <!-- Menu untuk mengelola data properti kos. -->
+                <a href="kelola-kos-admin.html" class="">
+                    <span class="ico">⌂</span>
+                    <span>Kelola Kos</span>
+                </a>
+
+                <!-- Menu halaman yang sedang aktif, yaitu Kelola Pengguna. -->
+                <a href="kelola-pengguna-admin.html" class="active">
+                    <span class="ico">♙</span>
+                    <span>Kelola Pengguna</span>
+                </a>
+
+                <!-- Menu untuk melihat dan mengelola data transaksi. -->
+                <a href="transaksi-admin.html" class="">
+                    <span class="ico">▤</span>
+                    <span>Transaksi</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman laporan administrator. -->
+                <a href="laporan-admin.html" class="">
+                    <span class="ico">▥</span>
+                    <span>Laporan</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman pengaturan administrator. -->
+                <a href="pengaturan-admin.html" class="">
+                    <span class="ico">⚙</span>
+                    <span>Pengaturan</span>
+                </a>
+            </nav>
+
+            <!-- Bagian bawah sidebar yang berisi informasi bantuan dan tombol keluar. -->
+            <div class="sidebar-bottom">
+
+
+                <!-- Tombol untuk keluar dan kembali ke halaman utama aplikasi. -->
+                <a class="sidebar-logout" href="../index.html">
+                    <span class="ico i-logout"></span>
+                    <span>Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Bagian utama halaman yang berada di sebelah kanan sidebar. -->
+        <div class="main">
+
+            <!-- Topbar berisi judul halaman, notifikasi, dan informasi akun admin. -->
+            <header class="topbar">
+
+                <!-- Judul halaman yang sedang dibuka. -->
+                <span class="topbar-title">Kelola Pengguna</span>
+
+                <!-- Bagian kanan topbar untuk notifikasi dan profil administrator. -->
+                <div class="topbar-right">
+
+                    <!-- Pembungkus tombol notifikasi dan panel notifikasi. -->
+                    <div class="notif-wrap">
+
+                        <!-- Tombol untuk membuka notifikasi. -->
+                        <button class="bell has-dot" aria-label="Notifikasi" type="button">
+                            <span class="ico i-bell"></span>
+                        </button>
+
+                        <!-- Tempat untuk menampilkan daftar notifikasi. -->
+                        <div class="notif-panel" data-notif-panel></div>
+                    </div>
+
+                    <!-- Informasi akun Super Admin yang mengarah ke halaman pengaturan. -->
+                    <a class="user-chip" href="pengaturan-admin.html">
+
+                        <!-- Inisial akun administrator yang ditampilkan sebagai avatar. -->
+                        <span class="avatar">SA</span>
+
+                        <!-- Nama dan jenis akun yang sedang digunakan. -->
+                        <span class="user-meta">
+                            <b>Super Admin</b>
+                            <span>Administrator</span>
+                        </span>
+
+                        <!-- Ikon panah untuk menunjukkan bagian informasi akun. -->
+                        <span class="ico i-chevron-down sm"></span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Konten utama halaman Kelola Pengguna. -->
+            <main class="content">
+
+                <!-- Breadcrumb untuk menunjukkan posisi halaman saat ini. -->
+                <nav class="crumbs">
+                    <a href="dashboard-admin.html">Dashboard</a>
+                    <span class="sep">/</span>
+                    <span class="current">Kelola Pengguna</span>
+                </nav>
+
+                <!-- Judul dan deskripsi singkat halaman. -->
+                <h1 class="page-title">Kelola Pengguna</h1>
+                <p class="page-sub">Pantau dan kelola aktivitas platform KosMate.</p>
+
+                <!-- Toolbar yang menyediakan kolom pencarian dan pilihan filter pengguna. -->
+                <div class="admin-toolbar">
+
+                    <!-- Input pencarian berdasarkan nama, email, atau nomor telepon pengguna. -->
+                    <input
+                        placeholder="Cari nama, email, atau nomor telepon..."
+                        data-admin-search
+                    >
+
+                    <!-- Filter berdasarkan jenis peran atau role akun pengguna. -->
+                    <select id="userRoleFilter">
+                        <option value="">Semua peran</option>
+                        <option value="User">User</option>
+                        <option value="Pemilik Kos">Pemilik Kos</option>
+                    </select>
+
+                    <!-- Filter berdasarkan status aktif atau nonaktif akun. -->
+                    <select id="userStatusFilter">
+                        <option value="">Semua status</option>
+                        <option value="Aktif">Aktif</option>
+                        <option value="Nonaktif">Nonaktif</option>
+                    </select>
+
+                    <!-- Tombol untuk menerapkan pilihan filter pengguna. -->
+                    <button class="admin-btn admin-btn-primary" data-admin-filter>
+                        Filter
+                    </button>
+                </div>
+
+                <!-- Panel utama yang menampung tabel daftar pengguna. -->
+                <section class="admin-panel">
+
+                    <!-- Bagian kepala panel berisi judul, deskripsi, dan informasi jumlah akun. -->
+                    <div class="admin-panel-head">
+                        <div>
+                            <h2>Daftar Pengguna</h2>
+                            <p>Kelola akun pencari kos dan pemilik kos.</p>
+                        </div>
+
+                        <!-- Informasi jumlah akun aktif yang ditampilkan pada panel. -->
+                        <span class="admin-status">50 akun aktif</span>
+                    </div>
+
+                    <!-- Pembungkus tabel agar tampilan tabel dapat menyesuaikan lebar layar. -->
+                    <div class="admin-table-wrap">
+
+                        <!-- Tabel untuk menampilkan informasi akun pengguna KosMate. -->
+                        <table class="admin-table" id=adminUserTable>
+
+                            <!-- Bagian kepala tabel yang berisi nama setiap kolom. -->
+                            <thead>
+                                <tr>
+                                    <th>Nama Pengguna</th>
+                                    <th>Email</th>
+                                    <th>Nomor Telepon</th>
+                                    <th>Peran</th>
+                                    <th>Status</th>
+                                    <th>Tanggal Bergabung</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+
+                            <!-- Bagian isi tabel yang berisi data setiap pengguna. -->
+                            <tbody>
+
+                                <!-- Data pengguna pertama dengan peran Pemilik Kos dan status Aktif. -->
+                                <tr data-role="Pemilik Kos" data-user-status="Aktif">
+                                    <td class="admin-primary-cell">
+                                        Budi Santoso
+                                        <div class="admin-secondary-cell">USR-001</div>
+                                    </td>
+                                    <td>budi@email.com</td>
+                                    <td>0812 0000 0001</td>
+                                    <td>Pemilik Kos</td>
+                                    <td>
+                                        <span class="admin-status ">Aktif</span>
+                                    </td>
+                                    <td>02 Nov 2026</td>
+
+                                    <!-- Tombol tindakan untuk melihat, mengedit, mengubah status, dan menghapus akun. -->
+                                    <td>
+                                        <div class="admin-actions">
+                                            <button class="admin-icon-btn" title="Detail" data-user-action="view">⌕</button>
+                                            <button class="admin-icon-btn" title="Edit" data-user-action="edit">✎</button>
+                                            <button class="admin-icon-btn" title="Aktif/nonaktif" data-user-action="toggle">⏻</button>
+                                            <button class="admin-icon-btn" title="Hapus" data-user-action="delete">×</button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Data pengguna kedua dengan peran User dan status Aktif. -->
+                                <tr data-role="User" data-user-status="Aktif">
+                                    <td class="admin-primary-cell">
+                                        Andi Pratama
+                                        <div class="admin-secondary-cell">USR-002</div>
+                                    </td>
+                                    <td>andi@email.com</td>
+                                    <td>0813 0000 0002</td>
+                                    <td>User</td>
+                                    <td>
+                                        <span class="admin-status ">Aktif</span>
+                                    </td>
+                                    <td>01 Nov 2026</td>
+
+                                    <!-- Tombol tindakan untuk mengelola akun pengguna kedua. -->
+                                    <td>
+                                        <div class="admin-actions">
+                                            <button class="admin-icon-btn" title="Detail" data-user-action="view">⌕</button>
+                                            <button class="admin-icon-btn" title="Edit" data-user-action="edit">✎</button>
+                                            <button class="admin-icon-btn" title="Aktif/nonaktif" data-user-action="toggle">⏻</button>
+                                            <button class="admin-icon-btn" title="Hapus" data-user-action="delete">×</button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Data pengguna ketiga dengan peran User dan status Aktif. -->
+                                <tr data-role="User" data-user-status="Aktif">
+                                    <td class="admin-primary-cell">
+                                        Siti Aisyah
+                                        <div class="admin-secondary-cell">USR-003</div>
+                                    </td>
+                                    <td>siti@email.com</td>
+                                    <td>0852 0000 0003</td>
+                                    <td>User</td>
+                                    <td>
+                                        <span class="admin-status ">Aktif</span>
+                                    </td>
+                                    <td>30 Okt 2026</td>
+
+                                    <!-- Tombol tindakan untuk mengelola akun pengguna ketiga. -->
+                                    <td>
+                                        <div class="admin-actions">
+                                            <button class="admin-icon-btn" title="Detail" data-user-action="view">⌕</button>
+                                            <button class="admin-icon-btn" title="Edit" data-user-action="edit">✎</button>
+                                            <button class="admin-icon-btn" title="Aktif/nonaktif" data-user-action="toggle">⏻</button>
+                                            <button class="admin-icon-btn" title="Hapus" data-user-action="delete">×</button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Data pengguna keempat dengan peran Pemilik Kos dan status Aktif. -->
+                                <tr data-role="Pemilik Kos" data-user-status="Aktif">
+                                    <td class="admin-primary-cell">
+                                        Agus Darmawan
+                                        <div class="admin-secondary-cell">USR-004</div>
+                                    </td>
+                                    <td>agus@email.com</td>
+                                    <td>0812 0000 0004</td>
+                                    <td>Pemilik Kos</td>
+                                    <td>
+                                        <span class="admin-status">Aktif</span>
+                                    </td>
+                                    <td>28 Okt 2026</td>
+
+                                    <!-- Tombol tindakan untuk mengelola akun pengguna keempat. -->
+                                    <td>
+                                        <div class="admin-actions">
+                                            <button class="admin-icon-btn" title="Detail" data-user-action="view">⌕</button>
+                                            <button class="admin-icon-btn" title="Edit" data-user-action="edit">✎</button>
+                                            <button class="admin-icon-btn" title="Aktif/nonaktif" data-user-action="toggle">⏻</button>
+                                            <button class="admin-icon-btn" title="Hapus" data-user-action="delete">×</button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Data pengguna kelima dengan peran User dan status Nonaktif. -->
+                                <tr data-role="User" data-user-status="Nonaktif">
+                                    <td class="admin-primary-cell">
+                                        Nina Lestari
+                                        <div class="admin-secondary-cell">USR-005</div>
+                                    </td>
+                                    <td>nina@email.com</td>
+                                    <td>0813 0000 0005</td>
+                                    <td>User</td>
+                                    <td>
+                                        <!-- Class failed digunakan untuk membedakan tampilan status Nonaktif. -->
+                                        <span class="admin-status failed">Nonaktif</span>
+                                    </td>
+                                    <td>25 Okt 2026</td>
+
+                                    <!-- Tombol tindakan untuk mengelola akun pengguna kelima. -->
+                                    <td>
+                                        <div class="admin-actions">
+                                            <button class="admin-icon-btn" title="Detail" data-user-action="view">⌕</button>
+                                            <button class="admin-icon-btn" title="Edit" data-user-action="edit">✎</button>
+                                            <button class="admin-icon-btn" title="Aktif/nonaktif" data-user-action="toggle">⏻</button>
+                                            <button class="admin-icon-btn" title="Hapus" data-user-action="delete">×</button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Data pengguna keenam dengan peran Pemilik Kos dan status Aktif. -->
+                                <tr data-role="Pemilik Kos" data-user-status="Aktif">
+                                    <td class="admin-primary-cell">
+                                        Slamet Riyadi
+                                        <div class="admin-secondary-cell">USR-006</div>
+                                    </td>
+                                    <td>slamet@email.com</td>
+                                    <td>0821 0000 0006</td>
+                                    <td>Pemilik Kos</td>
+                                    <td>
+                                        <span class="admin-status">Aktif</span>
+                                    </td>
+                                    <td>20 Okt 2026</td>
+
+                                    <!-- Tombol tindakan untuk mengelola akun pengguna keenam. -->
+                                    <td>
+                                        <div class="admin-actions">
+                                            <button class="admin-icon-btn" title="Detail" data-user-action="view">⌕</button>
+                                            <button class="admin-icon-btn" title="Edit" data-user-action="edit">✎</button>
+                                            <button class="admin-icon-btn" title="Aktif/nonaktif" data-user-action="toggle">⏻</button>
+                                            <button class="admin-icon-btn" title="Hapus" data-user-action="delete">×</button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Data pengguna ketujuh dengan peran User dan status Aktif. -->
+                                <tr data-role="User" data-user-status="Aktif">
+                                    <td class="admin-primary-cell">
+                                        Nur Aini
+                                        <div class="admin-secondary-cell">USR-007</div>
+                                    </td>
+                                    <td>nuraini@email.com</td>
+                                    <td>0852 0000 0007</td>
+                                    <td>User</td>
+                                    <td>
+                                        <span class="admin-status">Aktif</span>
+                                    </td>
+                                    <td>18 Okt 2026</td>
+
+                                    <!-- Tombol tindakan untuk mengelola akun pengguna ketujuh. -->
+                                    <td>
+                                        <div class="admin-actions">
+                                            <button class="admin-icon-btn" title="Detail" data-user-action="view">⌕</button>
+                                            <button class="admin-icon-btn" title="Edit" data-user-action="edit">✎</button>
+                                            <button class="admin-icon-btn" title="Aktif/nonaktif" data-user-action="toggle">⏻</button>
+                                            <button class="admin-icon-btn" title="Hapus" data-user-action="delete">×</button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Data pengguna kedelapan dengan peran Pemilik Kos dan status Aktif. -->
+                                <tr data-role="Pemilik Kos" data-user-status="Aktif">
+                                    <td class="admin-primary-cell">
+                                        Hendra Wijaya
+                                        <div class="admin-secondary-cell">USR-008</div>
+                                    </td>
+                                    <td>hendra@email.com</td>
+                                    <td>0811 0000 0008</td>
+                                    <td>Pemilik Kos</td>
+                                    <td>
+                                        <span class="admin-status">Aktif</span>
+                                    </td>
+                                    <td>15 Okt 2026</td>
+
+                                    <!-- Tombol tindakan untuk mengelola akun pengguna kedelapan. -->
+                                    <td>
+                                        <div class="admin-actions">
+                                            <button class="admin-icon-btn" title="Detail" data-user-action="view">⌕</button>
+                                            <button class="admin-icon-btn" title="Edit" data-user-action="edit">✎</button>
+                                            <button class="admin-icon-btn" title="Aktif/nonaktif" data-user-action="toggle">⏻</button>
+                                            <button class="admin-icon-btn" title="Hapus" data-user-action="delete">×</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Bagian navigasi halaman untuk berpindah antarhalaman daftar pengguna. -->
+                    <div class="admin-pagination">
+
+                        <!-- Informasi jumlah data yang sedang ditampilkan. -->
+                        <span>Menampilkan 1–8 dari 50 pengguna</span>
+
+                        <!-- Tombol navigasi halaman sebelumnya, nomor halaman, dan halaman berikutnya. -->
+                        <div class="admin-pagination-controls">
+                            <button>‹</button>
+                            <button class="active">1</button>
+                            <button>2</button>
+                            <button>3</button>
+                            <button>›</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Footer halaman yang berisi informasi hak cipta dan tautan bantuan. -->
+            <footer class="footer">
+                <span>© 2026 KosMate</span>
+
+                <!-- Tautan menuju bagian pusat bantuan dan kebijakan privasi. -->
+                <nav>
+                    <a href="#">Pusat bantuan</a>
+                    <a href="#">Kebijakan privasi</a>
+                </nav>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Elemen untuk menampilkan pesan singkat atau pemberitahuan kepada pengguna. -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Latar belakang dan wadah modal untuk menampilkan informasi profil pengguna. -->
+    <div class="profile-modal-backdrop" id="profileModal">
+        <div class="profile-modal">
+
+            <!-- Konten modal akan ditempatkan pada elemen ini. -->
+            <div id="profileModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Memanggil file JavaScript untuk menjalankan fitur dan interaksi halaman. -->
+    <script src="../js/main.js"></script>
+    <script src="../js/admin-user-details.js"></script>
+    <script src="../js/enhance.js"></script>
+    <script src="../js/admin-fixes.js"></script>
+    <script src="../js/fixes-v2.js"></script>
+    <script src="../js/realtime-notifications.js"></script>
+    <script src="../js/kosmate-motion.js"></script>
+    <script src="../js/auth-profile-enhancements.js"></script>
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

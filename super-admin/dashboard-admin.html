@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+    <!-- Mengatur karakter agar mendukung huruf dan simbol bahasa Indonesia -->
+    <meta charset="UTF-8">
+
+    <!-- Mengatur tampilan halaman agar responsif pada berbagai ukuran layar -->
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <!-- Judul halaman yang ditampilkan pada tab browser -->
+    <title>Dashboard Super Admin | KosMate</title>
+
+    <!-- Menghubungkan Google Fonts untuk menggunakan jenis huruf Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Menghubungkan file CSS untuk ikon -->
+    <link rel="stylesheet" href="../css/icons.css">
+
+    <!-- Menghubungkan file CSS utama aplikasi KosMate -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- Menghubungkan CSS khusus untuk tampilan grafik bergelombang -->
+    <link rel="stylesheet" href="../css/wave-charts.css">
+
+    <!-- Menghubungkan CSS untuk revisi dan penyempurnaan tampilan KosMate -->
+    <link rel="stylesheet" href="../css/kosmate-revision.css">
+
+    <!-- Menghubungkan CSS tambahan untuk efek interaksi dan animasi -->
+    <link rel="stylesheet" href="../css/kosmate-polish.css">
+
+    <!-- Menghubungkan CSS tambahan untuk halaman autentikasi dan profil -->
+    <link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+
+<style id="kosmate-superadmin-polish">
+:root{--sa-pink:#f3a1b2;--sa-coral:#f25f78;--sa-bg:#f2f7fd;--sa-line:#dce8f5;--sa-ink:#30445b;--sa-muted:#7b8da5}
+html,body{min-height:100%;background:var(--sa-bg);font-family:Inter,Arial,sans-serif;color:var(--sa-ink)}
+.app{min-height:100vh;background:var(--sa-bg)}
+.sidebar{width:246px!important;flex:0 0 246px!important;background:var(--sa-pink)!important;color:#fff!important;border-right:0!important;box-shadow:none!important}
+.sidebar .brand,.sidebar .brand-name,.sidebar .menu a,.sidebar .sidebar-logout{color:#fff!important}
+.sidebar .brand{padding:22px 20px!important}
+.sidebar .brand-mark{background:rgba(255,255,255,.24)!important;border-radius:12px!important;color:#fff!important}
+.sidebar .menu-label{color:rgba(255,255,255,.72)!important;font-size:10px!important;letter-spacing:.08em}
+.sidebar .menu{padding:0 15px!important}
+.sidebar .menu a{border-radius:10px!important;margin:4px 0!important;padding:12px 13px!important;transition:background .18s,transform .18s}
+.sidebar .menu a:hover{background:rgba(255,255,255,.17)!important;transform:translateX(2px)}
+.sidebar .menu a.active{background:var(--sa-coral)!important;color:#fff!important;box-shadow:0 5px 14px rgba(220,72,101,.16)}
+.sidebar .menu a .ico{color:inherit!important}
+.sidebar .sidebar-bottom{padding:15px!important}
+.sidebar .sidebar-logout{border-radius:10px!important}
+.main{min-width:0!important;background:var(--sa-bg)!important}
+.topbar{height:72px!important;min-height:72px!important;padding:0 25px!important;background:#fff!important;border-bottom:1px solid #e5edf7!important;box-shadow:0 3px 12px rgba(67,103,150,.025)!important}
+.topbar-title{font-size:13px!important;font-weight:700!important;color:var(--sa-coral)!important}
+.topbar-right{gap:15px!important}
+.bell{border:1px solid #dce8f5!important;border-radius:11px!important;background:#fafdff!important;color:var(--sa-coral)!important}
+.avatar{background:#ffe8ed!important;color:var(--sa-coral)!important}
+.user-meta b{color:var(--sa-ink)!important}.user-meta span{color:var(--sa-muted)!important}
+.content{padding:23px 25px 34px!important;max-width:none!important}
+.crumbs{font-size:11px!important;margin-bottom:14px!important}
+.page-title{font-size:24px!important;font-weight:800!important;color:var(--sa-ink)!important;margin:3px 0 6px!important}
+.page-sub{font-size:12px!important;color:var(--sa-muted)!important;margin:0 0 18px!important}
+.admin-welcome{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:18px!important;padding:22px 25px!important;margin:0 0 17px!important;border:1px solid #f4dce4!important;border-radius:16px!important;background:linear-gradient(110deg,#fff0f3 0%,#fff8fa 48%,#edf5ff 100%)!important;box-shadow:0 5px 18px rgba(67,103,150,.045)!important}
+.admin-welcome h2{font-size:19px!important;font-weight:800!important;color:var(--sa-ink)!important;margin:0 0 6px!important}
+.admin-welcome p{font-size:12px!important;color:var(--sa-muted)!important;margin:0!important}
+.admin-welcome .welcome-mark{width:52px!important;height:52px!important;flex:0 0 52px!important;display:grid!important;place-items:center!important;border-radius:15px!important;background:#fff!important;color:var(--sa-coral)!important;font-size:25px!important;box-shadow:0 4px 14px rgba(168,183,202,.15)!important}
+.admin-stat-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;margin:0 0 19px!important}
+.admin-stat{background:#fff!important;border:1px solid var(--sa-line)!important;border-radius:15px!important;padding:17px 18px!important;min-width:0!important;box-shadow:0 5px 18px rgba(67,103,150,.055)!important;transition:transform .2s,box-shadow .2s!important}
+.admin-stat:hover{transform:translateY(-2px)!important;box-shadow:0 10px 22px rgba(67,103,150,.1)!important}
+.admin-stat-label{font-size:11px!important;color:#8293aa!important;font-weight:700!important}
+.admin-stat-icon{width:39px!important;height:39px!important;border-radius:12px!important;background:#fff0f3!important;color:var(--sa-coral)!important;display:grid!important;place-items:center!important;font-size:17px!important}
+.admin-stat:nth-child(2) .admin-stat-icon{background:#edf5ff!important;color:#5792d3!important}
+.admin-stat:nth-child(3) .admin-stat-icon{background:#fff6e5!important;color:#d49b35!important}
+.admin-stat:nth-child(4) .admin-stat-icon{background:#eaf8f1!important;color:#39a477!important}
+.admin-stat-value{font-size:25px!important;font-weight:800!important;color:var(--sa-ink)!important}
+.admin-stat-note{font-size:10px!important;color:#8a9ab0!important}
+.admin-grid-2{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(280px,.9fr)!important;gap:16px!important;margin-bottom:18px!important}
+.admin-panel{background:#fff!important;border:1px solid var(--sa-line)!important;border-radius:16px!important;padding:19px 20px!important;min-width:0!important;box-shadow:0 6px 22px rgba(67,103,150,.055)!important}
+.admin-panel-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin-bottom:16px!important}
+.admin-panel-head h2,.admin-panel h2{font-size:15px!important;font-weight:800!important;color:var(--sa-ink)!important}
+.admin-panel-head p{font-size:10px!important;color:#8a9ab0!important}
+.admin-link{font-size:11px!important;color:var(--sa-coral)!important;font-weight:700!important}
+.admin-chart{border-radius:10px!important;background:repeating-linear-gradient(to bottom,transparent 0,transparent 51px,#edf2f7 52px)!important}
+.admin-chart-bar{background:linear-gradient(180deg,#f6a9b8,#ef637d)!important;border-radius:7px 7px 2px 2px!important}
+.admin-activity-item{padding:13px 0!important;border-bottom:1px solid #edf2f8!important}
+.admin-activity-icon{width:34px!important;height:34px!important;border-radius:11px!important;background:#fff0f3!important;color:var(--sa-coral)!important}
+.admin-activity-item b{font-size:11px!important;color:#40536b!important}
+.admin-activity-item small{font-size:10px!important;color:#8a9ab0!important}
+.admin-table-wrap{overflow-x:auto!important}
+.admin-table{width:100%!important;border-collapse:collapse!important;min-width:580px}
+.admin-table thead th{background:#f7faff!important;color:#8293aa!important;font-size:10px!important;font-weight:800!important;letter-spacing:.04em!important;text-transform:uppercase!important;padding:13px 14px!important;border-bottom:1px solid #e8eef6!important}
+.admin-table tbody td{padding:14px!important;border-bottom:1px solid #edf2f8!important;font-size:11px!important;color:#53677f!important}
+.admin-table tbody tr:last-child td{border-bottom:0!important}
+.admin-table tbody tr:hover{background:#fbfdff!important}
+.admin-primary-cell{font-weight:700!important;color:var(--sa-ink)!important}
+.admin-status{display:inline-flex!important;align-items:center!important;padding:6px 10px!important;border-radius:20px!important;background:#eaf8f1!important;color:#31956c!important;font-size:10px!important;font-weight:700!important}
+.admin-status.pending{background:#fff6e5!important;color:#bd8423!important}
+.footer{padding:15px 25px!important;color:#8192a9!important;font-size:11px!important}
+.footer a{color:#8192a9!important}
+.toast{border-radius:10px!important}
+@media(max-width:1050px){.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.admin-grid-2{grid-template-columns:1fr!important}}
+@media(max-width:700px){.sidebar{width:220px!important;flex-basis:220px!important}.content{padding:18px 15px 28px!important}.topbar{padding:0 15px!important}.admin-welcome{padding:18px!important}.admin-stat-grid{gap:9px!important}.admin-stat{padding:13px!important}.admin-stat-value{font-size:21px!important}.footer{padding:12px 15px!important}}
+@media(max-width:430px){.admin-stat-grid{grid-template-columns:1fr 1fr!important}.admin-stat-top{gap:6px}.admin-stat-label{font-size:10px!important}}
+@media(prefers-reduced-motion:reduce){.admin-stat{transition:none!important}}
+</style>
+
+</head>
+
+<body>
+    <!-- Pembungkus utama seluruh tampilan aplikasi -->
+    <div class="app">
+
+        <!-- Sidebar sebagai menu navigasi khusus Super Admin -->
+        <aside class="sidebar">
+
+            <!-- Logo dan nama aplikasi yang mengarah ke dashboard admin -->
+            <a class="brand" href="dashboard-admin.html">
+                <span class="brand-mark">
+                    <span class="ico i-home lg"></span>
+                </span>
+                <span class="brand-name">KosMate</span>
+            </a>
+
+            <!-- Label yang menunjukkan kelompok menu administrator -->
+            <div class="menu-label">ADMINISTRATOR</div>
+
+            <!-- Daftar menu navigasi untuk mengelola platform KosMate -->
+            <nav class="menu">
+
+                <!-- Menu dashboard yang sedang aktif -->
+                <a href="dashboard-admin.html" class="active">
+                    <span class="ico">⌂</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <!-- Menu untuk mengelola data properti atau kos -->
+                <a href="kelola-kos-admin.html" class="">
+                    <span class="ico">⌂</span>
+                    <span>Kelola Kos</span>
+                </a>
+
+                <!-- Menu untuk mengelola akun pengguna -->
+                <a href="kelola-pengguna-admin.html" class="">
+                    <span class="ico">♙</span>
+                    <span>Kelola Pengguna</span>
+                </a>
+
+                <!-- Menu untuk melihat dan mengelola transaksi -->
+                <a href="transaksi-admin.html" class="">
+                    <span class="ico">▤</span>
+                    <span>Transaksi</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman laporan platform -->
+                <a href="laporan-admin.html" class="">
+                    <span class="ico">▥</span>
+                    <span>Laporan</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman pengaturan administrator -->
+                <a href="pengaturan-admin.html" class="">
+                    <span class="ico">⚙</span>
+                    <span>Pengaturan</span>
+                </a>
+            </nav>
+
+            <!-- Bagian bawah sidebar yang berisi informasi bantuan dan tombol keluar -->
+            <div class="sidebar-bottom"> 
+
+                
+
+                <!-- Tombol untuk keluar dan kembali ke halaman utama aplikasi -->
+                <a class="sidebar-logout" href="../index.html">
+                    <span class="ico i-logout"></span>
+                    <span>Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Bagian utama halaman yang berada di sebelah sidebar -->
+        <div class="main">
+
+            <!-- Header bagian atas dashboard administrator -->
+            <header class="topbar">
+
+                <!-- Judul halaman yang sedang dibuka -->
+                <span class="topbar-title">Dashboard Super Admin</span>
+
+                <!-- Bagian kanan header yang berisi notifikasi dan profil admin -->
+                <div class="topbar-right">
+
+                    <!-- Pembungkus tombol notifikasi dan panel notifikasi -->
+                    <div class="notif-wrap">
+
+                        <!-- Tombol untuk membuka notifikasi administrator -->
+                        <button class="bell has-dot" aria-label="Notifikasi" type="button">
+                            <span class="ico i-bell"></span>
+                        </button>
+
+                        <!-- Tempat menampilkan panel daftar notifikasi -->
+                        <div class="notif-panel" data-notif-panel></div>
+                    </div>
+
+                    <!-- Informasi akun Super Admin yang mengarah ke halaman pengaturan -->
+                    <a class="user-chip" href="pengaturan-admin.html">
+
+                        <!-- Inisial Super Admin pada avatar -->
+                        <span class="avatar">SA</span>
+
+                        <!-- Nama dan peran pengguna yang sedang masuk -->
+                        <span class="user-meta">
+                            <b>Super Admin</b>
+                            <span>Administrator</span>
+                        </span>
+
+                        <!-- Ikon panah untuk menunjukkan menu profil -->
+                        <span class="ico i-chevron-down sm"></span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Konten utama dashboard Super Admin -->
+            <main class="content">
+
+                <!-- Navigasi breadcrumb untuk menunjukkan posisi halaman -->
+                <nav class="crumbs">
+                    <a href="dashboard-admin.html">Dashboard</a>
+                    <span class="sep">/</span>
+                    <span class="current">Dashboard Super Admin</span>
+                </nav>
+
+                <!-- Judul utama halaman dashboard -->
+                <h1 class="page-title">Dashboard Super Admin</h1>
+
+                <!-- Deskripsi singkat mengenai fungsi dashboard -->
+                <p class="page-sub">Pantau dan kelola aktivitas platform KosMate.</p>
+
+                <!-- Bagian sambutan untuk administrator -->
+                <section class="admin-welcome">
+
+                    <!-- Judul dan deskripsi sambutan -->
+                    <div>
+                        <h2>Selamat datang, Super Admin</h2>
+                        <p>Ringkasan aktivitas dan performa platform KosMate.</p>
+                    </div>
+
+                    <!-- Ikon dekoratif pada bagian sambutan -->
+                    <span class="welcome-mark">⌂</span>
+                </section>
+
+                <!-- Kumpulan kartu statistik yang menampilkan ringkasan data platform -->
+                <div class="admin-stat-grid">
+
+                    <!-- Kartu statistik untuk menampilkan jumlah seluruh kos -->
+                    <article class="admin-stat">
+                        <div class="admin-stat-top">
+                            <span class="admin-stat-label">Total Kos</span>
+                            <span class="admin-stat-icon">⌂</span>
+                        </div>
+
+                        <!-- Nilai total properti yang terdaftar -->
+                        <div class="admin-stat-value">24</div>
+
+                        <!-- Keterangan dari data total kos -->
+                        <div class="admin-stat-note">Properti terdaftar</div>
+                    </article>
+
+                    <!-- Kartu statistik untuk menampilkan jumlah seluruh pengguna -->
+                    <article class="admin-stat">
+                        <div class="admin-stat-top">
+                            <span class="admin-stat-label">Total Pengguna</span>
+                            <span class="admin-stat-icon">♙</span>
+                        </div>
+
+                        <!-- Nilai total akun pengguna yang terdaftar -->
+                        <div class="admin-stat-value">50</div>
+
+                        <!-- Keterangan dari data total pengguna -->
+                        <div class="admin-stat-note">Akun terdaftar</div>
+                    </article>
+
+                    <!-- Kartu statistik untuk menampilkan jumlah seluruh transaksi -->
+                    <article class="admin-stat">
+                        <div class="admin-stat-top">
+                            <span class="admin-stat-label">Total Transaksi</span>
+                            <span class="admin-stat-icon">▤</span>
+                        </div>
+
+                        <!-- Nilai total transaksi yang tercatat -->
+                        <div class="admin-stat-value">186</div>
+
+                        <!-- Keterangan periode transaksi -->
+                        <div class="admin-stat-note">Semua periode</div>
+                    </article>
+
+                    <!-- Kartu statistik untuk menampilkan total pendapatan -->
+                    <article class="admin-stat">
+                        <div class="admin-stat-top">
+                            <span class="admin-stat-label">Total Pendapatan</span>
+                            <span class="admin-stat-icon">↗</span>
+                        </div>
+
+                        <!-- Nilai akumulasi pendapatan platform -->
+                        <div class="admin-stat-value">Rp40,5 jt</div>
+
+                        <!-- Keterangan mengenai jumlah pendapatan -->
+                        <div class="admin-stat-note">Akumulasi pendapatan</div>
+                    </article>
+                </div>
+
+                <!-- Membagi bagian dashboard menjadi dua kolom panel -->
+                <div class="admin-grid-2">
+
+                    <!-- Panel grafik pendapatan bulanan -->
+                    <section class="admin-panel">
+
+                        <!-- Bagian judul panel dan tautan menuju laporan lengkap -->
+                        <div class="admin-panel-head">
+                            <div>
+                                <h2>Pendapatan Bulanan</h2>
+                                <p>Ringkasan pendapatan tahun 2026</p>
+                            </div>
+
+                            <!-- Tautan untuk membuka halaman laporan administrator -->
+                            <a class="admin-link" href="laporan-admin.html">Lihat laporan →</a>
+                        </div>
+
+                        <!-- Area grafik batang untuk menampilkan pendapatan setiap bulan -->
+                        <div class="admin-chart">
+
+                            <!-- Grafik batang untuk bulan Januari -->
+                            <div class="admin-chart-col">
+                                <div class="admin-chart-bar" style="height:34%"></div>
+                                <small>Jan</small>
+                            </div>
+
+                            <!-- Grafik batang untuk bulan Februari -->
+                            <div class="admin-chart-col">
+                                <div class="admin-chart-bar" style="height:42%"></div>
+                                <small>Feb</small>
+                            </div>
+
+                            <!-- Grafik batang untuk bulan Maret -->
+                            <div class="admin-chart-col">
+                                <div class="admin-chart-bar" style="height:52%"></div>
+                                <small>Mar</small>
+                            </div>
+
+                            <!-- Grafik batang untuk bulan April -->
+                            <div class="admin-chart-col">
+                                <div class="admin-chart-bar" style="height:63%"></div>
+                                <small>Apr</small>
+                            </div>
+
+                            <!-- Grafik batang untuk bulan Mei -->
+                            <div class="admin-chart-col">
+                                <div class="admin-chart-bar" style="height:58%"></div>
+                                <small>Mei</small>
+                            </div>
+
+                            <!-- Grafik batang untuk bulan Juni -->
+                            <div class="admin-chart-col">
+                                <div class="admin-chart-bar" style="height:72%"></div>
+                                <small>Jun</small>
+                            </div>
+
+                            <!-- Grafik batang untuk bulan Juli -->
+                            <div class="admin-chart-col">
+                                <div class="admin-chart-bar" style="height:66%"></div>
+                                <small>Jul</small>
+                            </div>
+
+                            <!-- Grafik batang untuk bulan Agustus -->
+                            <div class="admin-chart-col">
+                                <div class="admin-chart-bar" style="height:82%"></div>
+                                <small>Agu</small>
+                            </div>
+
+                            <!-- Grafik batang untuk bulan September -->
+                            <div class="admin-chart-col">
+                                <div class="admin-chart-bar" style="height:75%"></div>
+                                <small>Sep</small>
+                            </div>
+
+                            <!-- Grafik batang untuk bulan Oktober -->
+                            <div class="admin-chart-col">
+                                <div class="admin-chart-bar" style="height:91%"></div>
+                                <small>Okt</small>
+                            </div>
+
+                            <!-- Grafik batang untuk bulan November -->
+                            <div class="admin-chart-col">
+                                <div class="admin-chart-bar" style="height:84%"></div>
+                                <small>Nov</small>
+                            </div>
+
+                            <!-- Grafik batang untuk bulan Desember -->
+                            <div class="admin-chart-col">
+                                <div class="admin-chart-bar" style="height:96%"></div>
+                                <small>Des</small>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Panel yang menampilkan daftar aktivitas terbaru pada platform -->
+                    <section class="admin-panel">
+
+                        <!-- Judul dan deskripsi panel aktivitas -->
+                        <div class="admin-panel-head">
+                            <div>
+                                <h2>Aktivitas Terbaru</h2>
+                                <p>Aktivitas terbaru di platform</p>
+                            </div>
+                        </div>
+
+                        <!-- Daftar aktivitas yang tercatat pada sistem -->
+                        <div class="admin-activity">
+
+                            <!-- Aktivitas ketika terdapat properti baru yang menunggu verifikasi -->
+                            <div class="admin-activity-item">
+                                <span class="admin-activity-icon">＋</span>
+                                <div>
+                                    <b>Properti baru menunggu verifikasi</b>
+                                    <small>Kos Anggrek · 20 menit lalu</small>
+                                </div>
+                            </div>
+
+                            <!-- Aktivitas ketika terdapat pengguna baru yang bergabung -->
+                            <div class="admin-activity-item">
+                                <span class="admin-activity-icon">♙</span>
+                                <div>
+                                    <b>Pengguna baru bergabung</b>
+                                    <small>Akun pencari kos · 1 jam lalu</small>
+                                </div>
+                            </div>
+
+                            <!-- Aktivitas ketika pembayaran berhasil diterima -->
+                            <div class="admin-activity-item">
+                                <span class="admin-activity-icon">✓</span>
+                                <div>
+                                    <b>Pembayaran berhasil diterima</b>
+                                    <small>Transaksi #KM-0186 · 3 jam lalu</small>
+                                </div>
+                            </div>
+
+                            <!-- Aktivitas ketika laporan bulanan diperbarui -->
+                            <div class="admin-activity-item">
+                                <span class="admin-activity-icon">▤</span>
+                                <div>
+                                    <b>Laporan bulanan diperbarui</b>
+                                    <small>Oktober 2026 · Kemarin</small>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Panel untuk menampilkan daftar transaksi terbaru -->
+                <section class="admin-panel">
+
+                    <!-- Bagian judul panel dan tautan menuju seluruh transaksi -->
+                    <div class="admin-panel-head">
+                        <div>
+                            <h2>Transaksi Terbaru</h2>
+                            <p>Transaksi terakhir yang tercatat</p>
+                        </div>
+
+                        <!-- Tautan untuk membuka halaman pengelolaan transaksi -->
+                        <a class="admin-link" href="transaksi-admin.html">Lihat semua →</a>
+                    </div>
+
+                    <!-- Pembungkus tabel agar tampilan tabel dapat menyesuaikan ukuran layar -->
+                    <div class="admin-table-wrap">
+
+                        <!-- Tabel yang berisi informasi transaksi terbaru -->
+                        <table class="admin-table">
+
+                            <!-- Bagian kepala tabel yang berisi nama setiap kolom -->
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Pengguna</th>
+                                    <th>Nama Kos</th>
+                                    <th>Jumlah</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <!-- Bagian isi tabel yang menampilkan data transaksi -->
+                            <tbody>
+
+                                <!-- Baris transaksi pertama dengan status berhasil -->
+                                <tr>
+                                    <td>02 Nov 2026</td>
+                                    <td class="admin-primary-cell">Andi Pratama</td>
+                                    <td>Kos Melati</td>
+                                    <td>Rp750.000</td>
+                                    <td><span class="admin-status ">Sukses</span></td>
+                                </tr>
+
+                                <!-- Baris transaksi kedua dengan status menunggu -->
+                                <tr>
+                                    <td>01 Nov 2026</td>
+                                    <td class="admin-primary-cell">Siti Aisyah</td>
+                                    <td>Kos Anggrek</td>
+                                    <td>Rp800.000</td>
+                                    <td><span class="admin-status pending">Menunggu</span></td>
+                                </tr>
+
+                                <!-- Baris transaksi ketiga dengan status berhasil -->
+                                <tr>
+                                    <td>30 Okt 2026</td>
+                                    <td class="admin-primary-cell">Kim Seojin</td>
+                                    <td>Kos Dahlia</td>
+                                    <td>Rp800.000</td>
+                                    <td><span class="admin-status ">Sukses</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Footer halaman yang berisi hak cipta dan tautan informasi -->
+            <footer class="footer">
+
+                <!-- Informasi hak cipta aplikasi KosMate -->
+                <span>© 2026 KosMate</span>
+
+                <!-- Navigasi menuju halaman bantuan dan kebijakan privasi -->
+                <nav>
+                    <a href="#">Pusat bantuan</a>
+                    <a href="#">Kebijakan privasi</a>
+                </nav>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Elemen untuk menampilkan pesan sementara atau notifikasi kepada pengguna -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Lapisan latar belakang untuk modal atau jendela informasi -->
+    <div class="profile-modal-backdrop" id="profileModal">
+
+        <!-- Kotak utama yang menampung isi modal -->
+        <div class="profile-modal">
+
+            <!-- Tempat menampilkan konten modal -->
+            <div id="profileModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Menghubungkan JavaScript utama untuk fungsi umum aplikasi -->
+    <script src="../js/main.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk penyempurnaan tampilan dan interaksi -->
+    <script src="../js/enhance.js"></script>
+
+    <!-- Menghubungkan JavaScript khusus untuk perbaikan dashboard administrator -->
+    <script src="../js/admin-fixes.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk mengelola aktivitas terbaru administrator -->
+    <script src="../js/admin-activities.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk perbaikan fungsi atau tampilan tambahan -->
+    <script src="../js/fixes-v2.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk perbaikan komponen antarmuka -->
+    <script src="../js/ui-repairs.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk fitur notifikasi secara real-time -->
+    <script src="../js/realtime-notifications.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk mengatur grafik batang administrator -->
+    <script src="../js/admin-bar-charts.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk efek animasi pada aplikasi -->
+    <script src="../js/kosmate-motion.js"></script>
+
+    <!-- Menghubungkan JavaScript tambahan untuk fitur autentikasi dan profil -->
+    <script src="../js/auth-profile-enhancements.js"></script>
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+  <!-- Mengatur karakter dan tampilan halaman agar responsif -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <!-- Judul halaman transaksi KosMate -->
+  <title>Transaksi | KosMate</title>
+
+  <!-- Menghubungkan font Inter dari Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Menghubungkan file CSS untuk ikon dan tampilan aplikasi -->
+  <link rel="stylesheet" href="../css/icons.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/kosmate-polish.css">
+  <link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+
+<body>
+
+  <!-- Container utama aplikasi -->
+  <div class="app">
+
+    <!-- Sidebar sebagai menu navigasi Super Admin -->
+    <aside class="sidebar">
+
+      <!-- Logo dan nama aplikasi yang mengarah ke dashboard admin -->
+      <a class="brand" href="dashboard-admin.html">
+        <span class="brand-mark">
+          <span class="ico i-home lg"></span>
+        </span>
+        <span class="brand-name">KosMate</span>
+      </a>
+
+      <!-- Label kategori menu administrator -->
+      <div class="menu-label">ADMINISTRATOR</div>
+
+      <!-- Daftar menu navigasi administrator -->
+      <nav class="menu">
+
+        <!-- Menu untuk membuka dashboard -->
+        <a href="dashboard-admin.html" class="">
+          <span class="ico">⌂</span>
+          <span>Dashboard</span>
+        </a>
+
+        <!-- Menu untuk mengelola data kos -->
+        <a href="kelola-kos-admin.html" class="">
+          <span class="ico">⌂</span>
+          <span>Kelola Kos</span>
+        </a>
+
+        <!-- Menu untuk mengelola data pengguna -->
+        <a href="kelola-pengguna-admin.html" class="">
+          <span class="ico">♙</span>
+          <span>Kelola Pengguna</span>
+        </a>
+
+        <!-- Menu transaksi yang sedang aktif -->
+        <a href="transaksi-admin.html" class="active">
+          <span class="ico">▤</span>
+          <span>Transaksi</span>
+        </a>
+
+        <!-- Menu untuk melihat laporan -->
+        <a href="laporan-admin.html" class="">
+          <span class="ico">▥</span>
+          <span>Laporan</span>
+        </a>
+
+        <!-- Menu untuk membuka pengaturan administrator -->
+        <a href="pengaturan-admin.html" class="">
+          <span class="ico">⚙</span>
+          <span>Pengaturan</span>
+        </a>
+      </nav>
+
+      <!-- Bagian bawah sidebar yang berisi bantuan dan tombol keluar -->
+      <div class="sidebar-bottom">
+
+
+        <!-- Tombol keluar untuk kembali ke halaman login -->
+        <a class="sidebar-logout" href="../index.html">
+          <span class="ico i-logout"></span>
+          <span>Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Bagian utama halaman transaksi -->
+    <div class="main">
+
+      <!-- Header halaman yang menampilkan judul dan informasi akun -->
+      <header class="topbar">
+
+        <!-- Judul halaman pada bagian header -->
+        <span class="topbar-title">Transaksi</span>
+
+        <!-- Bagian kanan header untuk notifikasi dan profil admin -->
+        <div class="topbar-right">
+
+          <!-- Container notifikasi administrator -->
+          <div class="notif-wrap">
+
+            <!-- Tombol untuk membuka notifikasi -->
+            <button class="bell has-dot" aria-label="Notifikasi" type="button">
+              <span class="ico i-bell"></span>
+            </button>
+
+            <!-- Tempat menampilkan daftar notifikasi secara dinamis -->
+            <div class="notif-panel" data-notif-panel></div>
+          </div>
+
+          <!-- Informasi akun Super Admin -->
+          <a class="user-chip" href="pengaturan-admin.html">
+
+            <!-- Avatar dengan inisial Super Admin -->
+            <span class="avatar">SA</span>
+
+            <!-- Nama dan jabatan administrator -->
+            <span class="user-meta">
+              <b>Super Admin</b>
+              <span>Administrator</span>
+            </span>
+
+            <!-- Ikon dropdown profil -->
+            <span class="ico i-chevron-down sm"></span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Konten utama halaman transaksi -->
+      <main class="content">
+
+        <!-- Navigasi breadcrumb untuk menunjukkan posisi halaman -->
+        <nav class="crumbs">
+
+          <!-- Link untuk kembali ke dashboard -->
+          <a href="dashboard-admin.html">Dashboard</a>
+
+          <!-- Pemisah breadcrumb -->
+          <span class="sep">/</span>
+
+          <!-- Nama halaman yang sedang dibuka -->
+          <span class="current">Transaksi</span>
+        </nav>
+
+        <!-- Judul dan deskripsi halaman transaksi -->
+        <h1 class="page-title">Transaksi</h1>
+        <p class="page-sub">Pantau dan kelola aktivitas platform KosMate.</p>
+
+        <!-- Bagian statistik transaksi yang ditampilkan dalam bentuk kartu -->
+        <div class="admin-stat-grid">
+
+          <!-- Kartu statistik untuk menampilkan total transaksi -->
+          <article class="admin-stat">
+            <div class="admin-stat-top">
+              <span class="admin-stat-label">Total Transaksi</span>
+              <span class="admin-stat-icon">▤</span>
+            </div>
+            <div class="admin-stat-value">186</div>
+            <div class="admin-stat-note">Semua transaksi</div>
+          </article>
+
+          <!-- Kartu statistik untuk menampilkan total pendapatan -->
+          <article class="admin-stat">
+            <div class="admin-stat-top">
+              <span class="admin-stat-label">Total Pendapatan</span>
+              <span class="admin-stat-icon">↗</span>
+            </div>
+            <div class="admin-stat-value">Rp24,5 jt</div>
+            <div class="admin-stat-note">Pendapatan tercatat</div>
+          </article>
+
+          <!-- Kartu statistik untuk menampilkan jumlah transaksi sukses -->
+          <article class="admin-stat">
+            <div class="admin-stat-top">
+              <span class="admin-stat-label">Transaksi Sukses</span>
+              <span class="admin-stat-icon">✓</span>
+            </div>
+            <div class="admin-stat-value">172</div>
+            <div class="admin-stat-note">92% dari total</div>
+          </article>
+
+          <!-- Kartu statistik untuk menampilkan jumlah transaksi gagal -->
+          <article class="admin-stat">
+            <div class="admin-stat-top">
+              <span class="admin-stat-label">Transaksi Gagal</span>
+              <span class="admin-stat-icon">!</span>
+            </div>
+            <div class="admin-stat-value">14</div>
+            <div class="admin-stat-note">Perlu pemeriksaan</div>
+          </article>
+        </div>
+
+        <!-- Toolbar untuk pencarian dan penyaringan data transaksi -->
+        <div class="admin-toolbar">
+
+          <!-- Input pencarian berdasarkan ID transaksi atau nama pengguna -->
+          <input placeholder="Cari ID transaksi atau nama pengguna..." data-admin-search>
+
+          <!-- Pilihan filter berdasarkan status transaksi -->
+          <select>
+            <option>Semua status</option>
+            <option>Sukses</option>
+            <option>Menunggu</option>
+            <option>Gagal</option>
+          </select>
+
+          <!-- Pilihan filter berdasarkan periode transaksi -->
+          <select>
+            <option>Semua periode</option>
+            <option>Bulan ini</option>
+            <option>Tahun ini</option>
+          </select>
+
+          <!-- Tombol untuk menjalankan filter transaksi -->
+          <button class="admin-btn admin-btn-primary" data-admin-filter>Filter</button>
+        </div>
+
+        <!-- Panel utama yang menampilkan riwayat transaksi -->
+        <section class="admin-panel">
+
+          <!-- Header panel riwayat transaksi -->
+          <div class="admin-panel-head">
+            <div>
+              <h2>Riwayat Transaksi</h2>
+              <p>Periksa pembayaran dan status transaksi pengguna.</p>
+            </div>
+
+            <!-- Tombol untuk mengekspor data transaksi -->
+            <button class="admin-btn admin-btn-light" data-export-report>
+              Ekspor data
+            </button>
+          </div>
+
+          <!-- Container tabel agar tampilan tabel dapat menyesuaikan ukuran layar -->
+          <div class="admin-table-wrap">
+
+            <!-- Tabel untuk menampilkan data transaksi dengan ID adminTransactionTable -->
+            <table class="admin-table" id=adminTransactionTable>
+
+              <!-- Bagian kepala tabel yang berisi nama setiap kolom -->
+              <thead>
+                <tr>
+                  <th>Tanggal / ID</th>
+                  <th>Pengguna</th>
+                  <th>Properti</th>
+                  <th>Jenis Transaksi</th>
+                  <th>Jumlah</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+
+              <!-- Bagian isi tabel yang menampilkan data transaksi -->
+              <tbody>
+
+                <!-- Baris data transaksi pertama dengan status sukses -->
+                <tr>
+                  <td>
+                    02 Nov 2026
+                    <div class="admin-secondary-cell">KM-0186</div>
+                  </td>
+                  <td class="admin-primary-cell">Andi Pratama</td>
+                  <td>Kos Melati</td>
+                  <td>Pembayaran sewa</td>
+                  <td class="admin-primary-cell">Rp750.000</td>
+                  <td><span class="admin-status ">Sukses</span></td>
+
+                  <!-- Tombol untuk melihat detail transaksi pertama -->
+                  <td>
+                    <button class="admin-icon-btn" data-transaction-view title="Lihat detail">⌕</button>
+                  </td>
+                </tr>
+
+                <!-- Baris data transaksi kedua dengan status menunggu -->
+                <tr>
+                  <td>
+                    01 Nov 2026
+                    <div class="admin-secondary-cell">KM-0185</div>
+                  </td>
+                  <td class="admin-primary-cell">Siti Aisyah</td>
+                  <td>Kos Anggrek</td>
+                  <td>Pembayaran sewa</td>
+                  <td class="admin-primary-cell">Rp800.000</td>
+                  <td><span class="admin-status pending">Menunggu</span></td>
+
+                  <!-- Tombol untuk melihat detail transaksi kedua -->
+                  <td>
+                    <button class="admin-icon-btn" data-transaction-view title="Lihat detail">⌕</button>
+                  </td>
+                </tr>
+
+                <!-- Baris data transaksi ketiga dengan status gagal -->
+                <tr>
+                  <td>
+                    30 Okt 2026
+                    <div class="admin-secondary-cell">KM-0184</div>
+                  </td>
+                  <td class="admin-primary-cell">Kim Seojin</td>
+                  <td>Kos Dahlia</td>
+                  <td>Pembayaran sewa</td>
+                  <td class="admin-primary-cell">Rp800.000</td>
+                  <td><span class="admin-status failed">Gagal</span></td>
+
+                  <!-- Tombol untuk melihat detail transaksi ketiga -->
+                  <td>
+                    <button class="admin-icon-btn" data-transaction-view title="Lihat detail">⌕</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Bagian pagination untuk navigasi halaman data transaksi -->
+          <div class="admin-pagination">
+
+            <!-- Informasi jumlah data yang sedang ditampilkan -->
+            <span>Menampilkan 1–3 dari 186 transaksi</span>
+
+            <!-- Tombol navigasi untuk berpindah halaman tabel -->
+            <div class="admin-pagination-controls">
+              <button>‹</button>
+              <button class="active">1</button>
+              <button>2</button>
+              <button>3</button>
+              <button>›</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer halaman yang berisi hak cipta dan tautan informasi -->
+      <footer class="footer">
+
+        <!-- Informasi hak cipta aplikasi KosMate -->
+        <span>© 2026 KosMate</span>
+
+        <!-- Navigasi tambahan pada bagian footer -->
+        <nav>
+          <a href="#">Pusat bantuan</a>
+          <a href="#">Kebijakan privasi</a>
+        </nav>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Elemen untuk menampilkan pesan toast atau notifikasi singkat -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Background modal untuk menampilkan jendela detail atau profil -->
+  <div class="profile-modal-backdrop" id="profileModal">
+
+    <!-- Container utama isi modal -->
+    <div class="profile-modal">
+
+      <!-- Tempat menampilkan konten modal secara dinamis -->
+      <div id="profileModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Menghubungkan JavaScript utama aplikasi -->
+  <script src="../js/main.js"></script>
+
+  <!-- Script untuk meningkatkan fitur antarmuka aplikasi -->
+  <script src="../js/enhance.js"></script>
+
+  <!-- Script untuk menangani perbaikan fitur administrator -->
+  <script src="../js/admin-fixes.js"></script>
+
+  <!-- Script tambahan untuk perbaikan tampilan dan fungsi -->
+  <script src="../js/fixes-v2.js"></script>
+
+  <!-- Script untuk menangani notifikasi secara real-time -->
+  <script src="../js/realtime-notifications.js"></script>
+
+  <!-- Script untuk memberikan animasi pada elemen aplikasi -->
+  <script src="../js/kosmate-motion.js"></script>
+
+  <!-- Script untuk meningkatkan fitur profil dan autentikasi -->
+  <script src="../js/auth-profile-enhancements.js"></script>
+
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

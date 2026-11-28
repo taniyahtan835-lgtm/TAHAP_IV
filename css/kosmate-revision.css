@@ -1,0 +1,357 @@
+/* KosMate owner report / admin chart refinements */
+
+/* Mengatur tampilan area grafik laporan pemilik kos */
+.owner-report-chart{
+  display:block!important;
+  height:auto!important;
+  min-height:240px!important;
+  padding:12px 4px 0!important;
+  background:white!important;
+  border:0!important
+}
+
+/* Mengatur posisi judul dan informasi pada bagian atas grafik */
+.owner-chart-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin:0 14px 3px;
+  color:#294053;
+  font-size:12px
+}
+
+/* Mengatur tata letak keterangan warna grafik */
+.owner-chart-legend{
+  display:flex;
+  gap:16px;
+  font-weight:400;
+  color:#8492a4
+}
+
+/* Menyusun teks dan simbol warna pada setiap legenda */
+.owner-chart-legend span{
+  display:flex;
+  align-items:center;
+  gap:6px
+}
+
+/* Membuat garis kecil sebagai penanda warna legenda */
+.owner-chart-legend i{
+  width:14px;
+  height:3px;
+  display:inline-block;
+  border-radius:4px
+}
+
+/* Menentukan warna legenda untuk data periode saat ini */
+.owner-chart-legend .current{
+  background:#ff5875
+}
+
+/* Menentukan warna legenda untuk data periode sebelumnya */
+.owner-chart-legend .previous{
+  background:#91c8ff
+}
+
+/* Mengatur ukuran dan tampilan grafik berbasis SVG */
+.owner-wave-svg{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:315px
+}
+
+/* Memberikan efek perubahan tampilan ketika area grafik diarahkan kursor */
+.owner-chart-hit:hover{
+  stroke:#ff5875;
+  stroke-width:1.5
+}
+
+/* Mengatur susunan diagram donat dan daftar status pesanan */
+.order-status-wrap{
+  display:flex;
+  align-items:center;
+  gap:22px;
+  margin-top:14px;
+  min-height:140px
+}
+
+/* Membuat diagram donat dengan tiga bagian warna status pesanan */
+.order-status-donut{
+  position:relative;
+  flex:none;
+  width:135px;
+  height:135px;
+  border-radius:50%;
+  background:conic-gradient(#f05a72 0 33.333%,#efbd65 33.333% 66.666%,#aa98d2 66.666% 100%);
+  display:grid;
+  place-items:center
+}
+
+/* Membuat bagian tengah diagram donat berwarna putih */
+.order-status-donut:before{
+  content:"";
+  position:absolute;
+  inset:17px;
+  border-radius:50%;
+  background:#fff
+}
+
+/* Mengatur posisi teks di bagian tengah diagram donat */
+.order-status-donut span{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  text-align:center;
+  color:#243a4d
+}
+
+/* Mengatur ukuran angka utama pada diagram donat */
+.order-status-donut b{
+  font-size:31px
+}
+
+/* Mengatur ukuran dan warna keterangan kecil diagram donat */
+.order-status-donut small{
+  font-size:11px;
+  color:#8b9aa8
+}
+
+/* Menyusun daftar keterangan status pesanan secara vertikal */
+.order-status-list{
+  flex:1;
+  display:grid;
+  gap:17px
+}
+
+/* Mengatur posisi ikon dan teks pada setiap status pesanan */
+.order-status-list>div{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:12px;
+  color:#728297
+}
+
+/* Membuat lingkaran kecil sebagai penanda setiap status */
+.order-status-list i{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  flex:none
+}
+
+/* Warna penanda untuk pesanan aktif */
+.dot-active{
+  background:#f05a72
+}
+
+/* Warna penanda untuk pesanan yang masih menunggu */
+.dot-pending{
+  background:#efbd65
+}
+
+/* Warna penanda untuk pesanan yang sudah selesai */
+.dot-done{
+  background:#aa98d2
+}
+
+/* Mengatur tampilan angka jumlah pesanan pada daftar status */
+.order-status-list strong{
+  margin-left:auto;
+  color:#263c53
+}
+
+/* Mengatur tampilan grafik batang pada halaman admin dan laporan admin */
+.admin-chart.kosmate-admin-bars,.admin-report-chart.kosmate-admin-bars{
+  display:flex!important;
+  align-items:flex-end!important;
+  gap:7px!important;
+  padding:14px 8px 0!important;
+  height:220px!important;
+  min-height:220px!important;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 49px,#e1ecf5 50px)!important;
+  border-bottom:1px solid #bfd7eb!important
+}
+
+/* Mengatur setiap kelompok batang berdasarkan kategori atau periode */
+.kosmate-bar-group{
+  flex:1;
+  min-width:0;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:center
+}
+
+/* Menyusun dua batang data secara berdampingan */
+.kosmate-bar-pair{
+  height:calc(100% - 25px);
+  width:100%;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  gap:3px
+}
+
+/* Mengatur bentuk, lebar, dan animasi perubahan tinggi batang grafik */
+.kosmate-bar{
+  width:min(15px,43%);
+  border-radius:4px 4px 0 0;
+  transition:height .35s ease!important
+}
+
+/* Memberikan warna merah muda pada batang data pertama */
+.kosmate-bar.pink{
+  background:#ef7f9b!important
+}
+
+/* Memberikan warna biru pada batang data kedua */
+.kosmate-bar.blue{
+  background:#76b4ed!important
+}
+
+/* Mengatur tampilan label kecil di bawah setiap kelompok batang */
+.kosmate-bar-group small{
+  height:25px;
+  display:flex;
+  align-items:center;
+  color:#8190a5;
+  font-size:10px
+}
+
+/* Menyembunyikan grafik SVG dan legenda lama ketika menggunakan grafik batang */
+.kosmate-admin-bars .wave-svg,.kosmate-admin-bars .wave-legend{
+  display:none!important
+}
+
+/* Mengatur posisi judul dan tombol pada bagian header detail kos */
+.kos-detail-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:start;
+  gap:15px
+}
+
+/* Mengatur jarak judul pada bagian header detail kos */
+.kos-detail-header h2{
+  margin:0 0 5px
+}
+
+/* Mengatur tampilan teks deskripsi pada header detail kos */
+.kos-detail-header p{
+  margin:0 0 12px;
+  color:#8493a6
+}
+
+/* Mengatur tampilan tombol tutup pada detail kos */
+.kos-detail-x{
+  background:transparent;
+  border:0;
+  font-size:26px;
+  cursor:pointer;
+  color:#65748a
+}
+
+/* Membuat wadah informasi detail kos dengan garis tepi dan sudut melengkung */
+.kos-detail-body{
+  border:1px solid #e7edf3;
+  border-radius:12px;
+  overflow:hidden;
+  margin:10px 0 17px
+}
+
+/* Menyusun setiap baris informasi detail kos menjadi dua kolom */
+.kos-detail-row{
+  display:grid;
+  grid-template-columns:37% 1fr;
+  gap:12px;
+  padding:11px 14px;
+  border-bottom:1px solid #e7edf3;
+  font-size:13px
+}
+
+/* Menghilangkan garis bawah pada baris informasi terakhir */
+.kos-detail-row:last-child{
+  border:0
+}
+
+/* Memberikan warna khusus pada label informasi detail kos */
+.kos-detail-row span{
+  color:#7b8ca1
+}
+
+/* Mengatur tampilan nilai informasi agar teks panjang tetap tertampung */
+.kos-detail-row strong{
+  font-weight:600;
+  overflow-wrap:anywhere;
+  color:#2b3d51
+}
+
+/* Menyesuaikan tampilan komponen ketika layar memiliki lebar maksimal 700px */
+@media(max-width:700px){
+
+  /* Mengurangi jarak antara diagram donat dan daftar status di layar kecil */
+  .order-status-wrap{
+    gap:11px
+  }
+
+  /* Memperkecil ukuran diagram donat pada layar kecil */
+  .order-status-donut{
+    width:105px;
+    height:105px
+  }
+
+  /* Mengurangi jarak antarstatus agar daftar lebih ringkas */
+  .order-status-list{
+    gap:9px
+  }
+
+  /* Mengubah informasi detail kos menjadi satu kolom pada layar kecil */
+  .kos-detail-row{
+    grid-template-columns:1fr;
+    gap:3px
+  }
+
+  /* Memperkecil ukuran label grafik batang pada layar kecil */
+  .kosmate-bar-group small{
+    font-size:9px
+  }
+}
+
+/* Latest activities: entire card is an accessible link */
+/* Mengatur seluruh area aktivitas terbaru agar dapat digunakan sebagai tautan */
+.admin-activity-item .km-activity-link{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  width:100%;
+  padding:12px 0;
+  text-decoration:none;
+  color:inherit;
+  border-radius:9px
+}
+
+/* Memberikan efek latar dan garis fokus saat tautan aktivitas diarahkan atau dipilih menggunakan keyboard */
+.admin-activity-item .km-activity-link:hover,.admin-activity-item .km-activity-link:focus-visible{
+  background:#edf5ff;
+  outline:2px solid #d2e5fc;
+  outline-offset:1px
+}
+
+/* Mencegah elemen di dalam tautan aktivitas melebar melebihi ruang yang tersedia */
+.admin-activity-item .km-activity-link>div{
+  min-width:0
+}
+
+/* Mengatur warna teks tebal pada tautan aktivitas */
+.admin-activity-item .km-activity-link b{
+  color:#244260
+}
+
+/* Membuat elemen teks kecil tampil sebagai blok tersendiri */
+.admin-activity-item .km-activity-link small{
+  display:block
+}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jadwalkan Survei — KosMate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/icons.css">
+  <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/kosmate-polish.css"><link rel="stylesheet" href="../css/auth-profile-enhancements.css"><script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+<body class="">
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark"><span class="ico i-home lg" aria-hidden="true"></span></span>
+        <span class="brand-name">KosMate</span>
+      </a>
+      <div class="menu-label">Menu Utama</div>
+      <nav class="menu" aria-label="Menu utama">
+        <a href="dashboard.html"><span class="ico i-home " aria-hidden="true"></span><span>Beranda</span></a>
+        <a href="semua-properti.html" class="active" aria-current="page"><span class="ico i-search " aria-hidden="true"></span><span>Cari Properti</span></a>
+        <a href="favorit.html"><span class="ico i-heart " aria-hidden="true"></span><span>Favorit</span></a>
+        <a href="riwayat.html"><span class="ico i-history " aria-hidden="true"></span><span>Riwayat</span></a>
+        <a href="profil.html"><span class="ico i-user " aria-hidden="true"></span><span>Profil</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+      <div class="sidebar-help">
+        <strong>Butuh bantuan mencari?</strong>
+        Tim KosMate siap membantumu.
+        <br><a href="#">Hubungi kami →</a>
+      </div>
+        <a class="sidebar-logout" href="../index.html"><span class="ico i-logout " aria-hidden="true"></span><span>Keluar</span></a>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <span class="topbar-title">Jadwal Survei</span>
+        <div class="topbar-right">
+          <div class="notif-wrap"><button class="bell" aria-label="Notifikasi" type="button"><span class="ico i-bell" aria-hidden="true"></span></button><div class="notif-panel" data-notif-panel></div></div>
+          <div class="user-chip">
+            <span class="avatar">AP</span>
+            <span class="user-meta"><b>Andi Pratama</b><span>Pencari Kos</span></span>
+            <span class="ico i-chevron-down sm" aria-hidden="true"></span>
+          </div>
+        </div>
+      </header>
+      <main class="content">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="detail-kos.html">← Cari Properti</a><span class="sep">/</span><a href="detail-kos.html">Kos Melati</a><span class="sep">/</span><span id="crumbLast">Jadwalkan Survei</span></nav>
+        <h1 class="page-title" id="pageTitle">Jadwalkan Survei</h1>
+        <p class="page-sub" id="pageSub">Lihat langsung kamar dan fasilitas sebelum menentukan pilihan.</p>
+        <div class="stepper" id="stepper"></div>
+
+        <div class="survey-grid">
+          <div>
+            <!-- LANGKAH 1 : Pilih jadwal -->
+            <section class="step show stack" data-step="1">
+              <div class="card">
+                <h2 class="card-title" style="font-size:15px;margin-bottom:12px">Pilih tanggal kunjungan</h2>
+                <div class="cal-head"><button type="button" id="calPrev" aria-label="Bulan sebelumnya"><span class="ico i-chevron-left sm" aria-hidden="true"></span></button><span id="calTitle">April 2025</span><button type="button" id="calNext" aria-label="Bulan berikutnya"><span class="ico i-chevron-right sm" aria-hidden="true"></span></button></div>
+                <div class="cal" id="cal"></div>
+                <p class="picked" id="picked"></p>
+              </div>
+              <div class="card">
+                <h2 class="card-title" style="font-size:15px">Pilih waktu survei</h2>
+                <p class="slot-sub" id="slotSub"></p>
+                <div class="slots" id="slots"></div>
+              </div>
+              <div class="card visitor-card">
+                <h2 class="card-title" style="font-size:15px">Informasi pengunjung</h2>
+                <div class="visitor-grid">
+                  <div class="field"><label for="vNama">Nama lengkap</label><input class="input" id="vNama" value="Andi Pratama"></div>
+                  <div class="field"><label for="vTelp">Nomor telepon</label><input class="input" id="vTelp" value="08•• •••• 1234"></div>
+                </div>
+                <div class="field" style="margin-top:14px"><label for="vNote">Catatan untuk pemilik (opsional)</label>
+                  <textarea class="textarea" id="vNote">Ingin melihat kamar 3 × 4 m dan fasilitas dapur bersama.</textarea></div>
+                <p class="fine">Kontak hanya dibagikan kepada pemilik untuk keperluan kunjungan setelah kamu mengonfirmasi jadwal.</p>
+                <div class="btn-row"><a class="btn btn-outline btn-sm" href="detail-kos.html">Kembali ke detail</a><button class="btn btn-primary btn-sm" type="button" data-go="2"><span class="ico i-arrow-right sm" aria-hidden="true"></span>Lanjutkan</button></div>
+              </div>
+              <div class="alert" style="background:var(--pink-100)">Jaga keamananmu. Jangan kirim uang sebelum survei dan verifikasi pemilik. Gunakan percakapan KosMate untuk menyimpan bukti komunikasi.</div>
+            </section>
+
+            <!-- LANGKAH 2 : Periksa kembali -->
+            <section class="step stack" data-step="2">
+              <div class="card">
+                <h2 class="card-title" style="font-size:15px;margin-bottom:18px">Periksa detail kunjungan</h2>
+                <div class="summary">
+                  <span>Tanggal survei: <span data-s="date"></span></span>
+                  <span>Waktu kunjungan: <span data-s="time"></span></span>
+                  <span>Titik temu: Teras depan Kos Melati, Slipi</span>
+                  <span>Nama pengunjung: <span data-s="name"></span></span>
+                  <span>Nomor kontak: <span data-s="phone"></span></span>
+                  <span class="note">Catatan untuk pemilik:<br><span data-s="note" style="display:block;margin-top:10px"></span></span>
+                  <hr>
+                </div>
+                <p class="free">Biaya survei: Gratis</p>
+                <label class="check agree"><input type="checkbox" id="agree" checked> Saya menyetujui pembagian kontak kepada Ibu Rina untuk keperluan survei dan akan hadir sesuai jadwal.</label>
+                <div class="btn-row"><button class="btn btn-outline btn-sm" type="button" data-go="1">Ubah jadwal</button><button class="btn btn-primary btn-sm" type="button" id="btnConfirm">Konfirmasi Survei</button></div>
+              </div>
+              <div class="card"><h2 class="card-title" style="font-size:15px">Persiapan kunjungan</h2>
+                <p style="margin-top:10px;font-size:12px">Datang 10 menit sebelum jadwal. Bawa identitas dan daftar pertanyaan tentang kamar, fasilitas, serta biaya. Jika berhalangan, ubah atau batalkan jadwal agar pemilik dapat menyesuaikan waktu.</p></div>
+              <div class="alert">Jaga keamananmu. Jangan kirim uang sebelum survei dan verifikasi pemilik. Gunakan percakapan KosMate untuk menyimpan bukti komunikasi.</div>
+            </section>
+
+            <!-- LANGKAH 3 : Selesai -->
+            <section class="step stack" data-step="3">
+              <div class="card success-box">
+                <span class="ico i-check " aria-hidden="true"></span>
+                <h3>Jadwal kunjunganmu sudah tercatat</h3>
+                <p>Ibu Rina akan menerima detail kunjungan. Hubungi pemilik sebelum berangkat.</p>
+                <p>Contoh konfirmasi • KM-SV-160425</p>
+              </div>
+              <div class="card">
+                <h2 class="card-title" style="font-size:15px;margin-bottom:18px">Ringkasan jadwal survei</h2>
+                <div class="summary">
+                  <span>Tanggal survei: <span data-s="date"></span></span>
+                  <span>Waktu kunjungan: <span data-s="time"></span></span>
+                  <span>Titik temu: Teras depan Kos Melati, Slipi</span>
+                  <span>Nama pengunjung: <span data-s="name"></span></span>
+                  <span>Nomor kontak: <span data-s="phone"></span></span>
+                  <span class="note">Catatan untuk pemilik:<br><span data-s="note" style="display:block;margin-top:10px"></span></span>
+                  <hr>
+                </div>
+                <p class="free">Biaya survei: Gratis</p>
+                <div class="btn-row left"><button class="btn btn-outline btn-sm" type="button" data-go="1">Ubah Jadwal</button><button class="btn btn-outline btn-sm" type="button" id="btnBatal">Batalkan Survei</button><a class="btn btn-primary btn-sm" href="hubungi-pemilik.html">Hubungi Pemilik</a></div>
+              </div>
+              <div class="card"><h2 class="card-title" style="font-size:15px">Persiapan kunjungan</h2>
+                <p style="margin-top:10px;font-size:12px">Datang 10 menit sebelum jadwal. Bawa identitas dan daftar pertanyaan tentang kamar, fasilitas, serta biaya. Jika berhalangan, ubah atau batalkan jadwal agar pemilik dapat menyesuaikan waktu.</p></div>
+              <div class="alert" style="background:#e9f2ff">Jaga keamananmu. Jangan kirim uang sebelum survei dan verifikasi pemilik. Gunakan percakapan KosMate untuk menyimpan bukti komunikasi.</div>
+            </section>
+            <p class="survey-note">Contoh tampilan pemesanan survei. Tidak ada jadwal atau pesan yang dikirim di luar desain ini.</p>
+          </div>
+          <aside class="stack">
+            <div class="card mini-card prop-mini">
+              <h3>Properti tujuan survei</h3>
+              <img src="../images/kos-melati.jpg" alt="Kos Melati">
+              <p class="m1">Kos Melati</p>
+              <p class="m2">Kos Putri • Jl. Kebon Kacang No. 15, Slipi</p>
+              <p class="m3">Rp750.000/bulan</p>
+              <p class="m2">Ibu Rina • Pemilik terverifikasi<br>3 kamar tersedia • Ukuran 3 × 4 m</p>
+            </div>
+            <div class="card mini-card info-card">
+              <h3>Informasi kunjungan</h3>
+              <ul><li>Durasi ±30 menit</li><li>Maksimal 2 pengunjung</li><li>Bertemu di teras depan</li><li>Survei tanpa biaya</li></ul>
+              <p class="gap-top">Nomor pemilik tetap disembunyikan sampai pemilik mengizinkan.</p>
+            </div>
+          </aside>
+        </div>
+      </main>
+      <footer class="footer">
+        <span>© 2025 KosMate. Temukan tempat yang terasa seperti rumah.</span>
+        <nav><a href="#">Bantuan</a><a href="#">Privasi</a><a href="#">Ketentuan</a></nav>
+      </footer>
+    </div>
+  </div>
+  <script src="../js/main.js"></script><script src="../js/enhance.js"></script>
+<div class="toast" id="toast"></div><div class="profile-modal-backdrop" id="profileModal"><div class="profile-modal"><div id="profileModalContent"></div></div></div><script src="../js/realtime-notifications.js"></script><script src="../js/kosmate-motion.js"></script><script src="../js/auth-profile-enhancements.js"></script>
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

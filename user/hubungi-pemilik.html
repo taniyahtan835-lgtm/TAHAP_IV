@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+  <!-- Mengatur karakter dan tampilan halaman agar sesuai dengan ukuran perangkat. -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Judul halaman yang ditampilkan pada tab browser. -->
+  <title>Hubungi Pemilik — KosMate</title>
+
+  <!-- Menghubungkan Google Fonts untuk menggunakan jenis huruf Inter. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Menghubungkan file CSS untuk ikon dan tampilan utama website. -->
+  <link rel="stylesheet" href="../css/icons.css">
+  <link rel="stylesheet" href="../css/style.css">
+
+  <!-- Menghubungkan stylesheet tambahan untuk penyempurnaan tampilan dan profil. -->
+<link rel="stylesheet" href="../css/kosmate-polish.css"><link rel="stylesheet" href="../css/auth-profile-enhancements.css"><script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+<body class="">
+  <!-- Container utama yang membungkus seluruh tampilan aplikasi. -->
+  <div class="app">
+
+    <!-- Sidebar berisi logo dan menu navigasi utama. -->
+    <aside class="sidebar">
+
+      <!-- Logo dan nama aplikasi yang mengarah ke halaman dashboard. -->
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark"><span class="ico i-home lg" aria-hidden="true"></span></span>
+        <span class="brand-name">KosMate</span>
+      </a>
+
+      <!-- Label untuk bagian menu navigasi. -->
+      <div class="menu-label">Menu Utama</div>
+
+      <!-- Daftar navigasi untuk berpindah antarhalaman. -->
+      <nav class="menu" aria-label="Menu utama">
+        <a href="dashboard.html"><span class="ico i-home " aria-hidden="true"></span><span>Beranda</span></a>
+        <a href="semua-properti.html" class="active" aria-current="page"><span class="ico i-search " aria-hidden="true"></span><span>Cari Properti</span></a>
+        <a href="favorit.html"><span class="ico i-heart " aria-hidden="true"></span><span>Favorit</span></a>
+        <a href="riwayat.html"><span class="ico i-history " aria-hidden="true"></span><span>Riwayat</span></a>
+        <a href="profil.html"><span class="ico i-user " aria-hidden="true"></span><span>Profil</span></a>
+      </nav>
+
+      <!-- Bagian bawah sidebar yang berisi bantuan dan tombol keluar. -->
+      <div class="sidebar-bottom">
+
+      <!-- Informasi bantuan bagi pengguna yang membutuhkan bantuan mencari kos. -->
+      <div class="sidebar-help">
+        <strong>Butuh bantuan mencari?</strong>
+        Tim KosMate siap membantumu.
+        <br><a href="#">Hubungi kami →</a>
+      </div>
+
+        <!-- Tombol untuk keluar dari aplikasi dan kembali ke halaman awal. -->
+        <a class="sidebar-logout" href="../index.html"><span class="ico i-logout " aria-hidden="true"></span><span>Keluar</span></a>
+      </div>
+    </aside>
+
+    <!-- Bagian utama halaman yang menampilkan konten. -->
+    <div class="main">
+
+      <!-- Header halaman yang berisi judul, notifikasi, dan informasi pengguna. -->
+      <header class="topbar">
+        <span class="topbar-title">Hubungi Pemilik</span>
+        <div class="topbar-right">
+
+          <!-- Tombol notifikasi dan panel untuk menampilkan pemberitahuan. -->
+          <div class="notif-wrap"><button class="bell" aria-label="Notifikasi" type="button"><span class="ico i-bell" aria-hidden="true"></span></button><div class="notif-panel" data-notif-panel></div></div>
+
+          <!-- Informasi akun pengguna yang sedang masuk. -->
+          <div class="user-chip">
+            <span class="avatar">AP</span>
+            <span class="user-meta"><b>Andi Pratama</b><span>Pencari Kos</span></span>
+            <span class="ico i-chevron-down sm" aria-hidden="true"></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Area konten utama halaman hubungi pemilik. -->
+      <main class="content">
+
+        <!-- Breadcrumb untuk menunjukkan posisi halaman dan navigasi kembali. -->
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="detail-kos.html">← Cari Properti</a><span class="sep">/</span><a href="detail-kos.html">Kos Melati</a><span class="sep">/</span><span>Hubungi Pemilik</span></nav>
+
+        <!-- Judul dan penjelasan singkat mengenai halaman. -->
+        <h1 class="page-title" id="pageTitle">Hubungi Pemilik</h1>
+        <p class="page-sub" id="pageSub">Tanyakan ketersediaan, fasilitas, dan biaya langsung kepada pemilik.</p>
+
+        <!-- Membagi konten menjadi dua kolom, yaitu percakapan dan informasi properti. -->
+        <div class="two-col">
+
+          <!-- Card utama untuk menampilkan percakapan dengan pemilik kos. -->
+          <section class="card chat-card" id="chatCard">
+
+            <!-- Informasi pemilik kos beserta status verifikasinya. -->
+            <div class="owner-head">
+              <div class="name">Ibu Rina <span class="ok"><span class="ico i-check sm" aria-hidden="true"></span>Terverifikasi</span></div>
+              <p>Pemilik Kos Melati • Biasanya membalas dalam 1 jam</p>
+            </div>
+
+            <!-- Informasi singkat mengenai properti yang sedang ditanyakan. -->
+            <p class="chat-ctx">Kos Melati • Ternate • Rp750.000/bulan • 3 kamar tersedia</p>
+
+            <!-- Menampilkan tanggal percakapan. -->
+            <p class="chat-date">Hari ini, 12 April 2025</p>
+
+            <!-- Area untuk menampilkan isi percakapan antara pengguna dan pemilik. -->
+            <div class="chat-body">
+
+              <!-- Pesan awal yang ditampilkan sebelum percakapan dimulai. -->
+              <div class="chat-empty">
+                <h3>Mulai percakapan dengan Ibu Rina</h3>
+                <p>Sebutkan kamar yang diminati dan kebutuhanmu.<br>Pemilik akan membantu menjelaskan ketersediaan dan fasilitas.</p>
+              </div>
+
+              <!-- Tempat untuk menampilkan pesan yang sudah dikirim dan status balasan. -->
+              <div class="bubble-wrap">
+                <div class="bubble">
+
+                  <!-- Elemen untuk menampilkan teks pesan melalui JavaScript. -->
+                  <span id="bubbleText"></span>
+
+                  <!-- Menampilkan tanda terkirim dan waktu pengiriman pesan. -->
+                  <small><span class="ico i-check sm" aria-hidden="true"></span><span class="ico i-check sm" aria-hidden="true"></span> <span id="bubbleTime">09.42</span> • Terkirim</small>
+                </div>
+
+                <!-- Informasi bahwa pengguna masih menunggu balasan dari pemilik. -->
+                <p class="waiting">Menunggu balasan Ibu Rina. Notifikasi akan muncul saat pemilik membalas.</p>
+              </div>
+            </div>
+
+            <!-- Tombol pesan cepat untuk membantu pengguna mengirim pertanyaan umum. -->
+            <div class="quick"><button type="button">Kamar masih tersedia?</button><span class="sep">•</span><button type="button">Biaya tambahan?</button><span class="sep">•</span><button type="button">Boleh survei?</button></div>
+
+            <!-- Label dan kolom teks untuk menulis pesan kepada pemilik. -->
+            <label class="composer-label" for="composer" id="composerLabel">Pesan untuk pemilik</label>
+            <textarea class="composer" id="composer" rows="3">Halo Ibu Rina, saya tertarik dengan Kos Melati di Slipi. Apakah kamar 3 × 4 m seharga Rp750.000 per bulan masih tersedia? Saya ingin survei Rabu, 16 April pukul 10.00. Terima kasih.</textarea>
+
+            <!-- Bagian bawah kolom pesan yang berisi informasi penyimpanan dan tombol kirim. -->
+            <div class="composer-foot">
+              <span>Percakapan tersimpan dengan aman di KosMate.</span>
+
+              <!-- Tombol untuk mengirim pesan yang ditulis pengguna. -->
+              <button class="btn btn-primary" id="btnKirim" type="button"><span class="ico i-send sm" aria-hidden="true"></span>Kirim Pesan</button>
+            </div>
+          </section>
+
+          <!-- Sidebar kanan yang berisi informasi properti dan pilihan kontak. -->
+          <aside class="side-stack">
+
+            <!-- Card untuk menampilkan informasi properti yang sedang dipilih. -->
+            <div class="card mini-card">
+              <h3>Properti yang kamu pilih</h3>
+
+              <!-- Gambar properti Kos Melati. -->
+              <img src="../images/kos-melati.jpg" alt="Kos Melati">
+
+              <!-- Nama, tipe, alamat, dan harga properti. -->
+              <p class="mini-name">Kos Melati</p>
+              <p class="mini-sub">Kos Putri • Jl. Cendana No. 12, Lelong</p>
+              <p class="mini-price">Rp750.000/bulan</p>
+
+              <!-- Tombol untuk membuka halaman detail properti. -->
+              <a class="btn btn-outline btn-block" href="detail-kos.html">Lihat detail properti</a>
+            </div>
+
+            <!-- Card yang menyediakan informasi dan pilihan untuk menghubungi pemilik. -->
+            <div class="card mini-card">
+              <h3>Pilihan kontak</h3>
+
+              <!-- Nomor telepon pemilik ditampilkan dalam bentuk tersamarkan. -->
+              <p>Telepon: 08•• •••• ••••</p>
+
+              <!-- Pemberitahuan bahwa pengguna perlu meminta izin sebelum menghubungi pemilik secara langsung. -->
+              <p style="margin-top:14px">Nomor pribadi disembunyikan. Minta izin Ibu Rina sebelum berkomunikasi melalui WhatsApp atau telepon.</p>
+
+              <!-- Tombol untuk meminta akses komunikasi melalui WhatsApp. -->
+              <button class="btn btn-outline btn-block" style="margin-top:14px">Minta akses WhatsApp</button>
+
+              <!-- Tombol untuk meminta izin menghubungi pemilik melalui telepon. -->
+              <button class="btn btn-outline btn-block">Minta izin telepon</button>
+            </div>
+
+            <!-- Tombol untuk membuka halaman jadwal survei properti. -->
+            <a class="btn btn-outline btn-block" style="height:42px;background:var(--blue-card)" href="jadwal-survei.html"><span class="ico i-calendar sm" aria-hidden="true"></span>Lihat Jadwal Survei</a>
+          </aside>
+        </div>
+
+        <!-- Peringatan keamanan agar pengguna berhati-hati saat berkomunikasi dan melakukan pembayaran. -->
+        <div class="alert" style="margin-top:-6px;max-width:calc(100% - 360px)">Jaga keamananmu. Jangan kirim uang sebelum survei dan verifikasi pemilik. Gunakan percakapan KosMate untuk menyimpan bukti komunikasi.</div>
+      </main>
+
+      <!-- Footer yang menampilkan hak cipta dan tautan informasi aplikasi. -->
+      <footer class="footer">
+        <span>© 2025 KosMate. Temukan tempat yang terasa seperti rumah.</span>
+        <nav><a href="#">Bantuan</a><a href="#">Privasi</a><a href="#">Ketentuan</a></nav>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Menghubungkan file JavaScript utama dan file penyempurnaan interaksi halaman. -->
+  <script src="../js/main.js"></script><script src="../js/enhance.js"></script>
+
+  <!-- Elemen untuk menampilkan notifikasi singkat (toast) kepada pengguna. -->
+<div class="toast" id="toast"></div>
+
+  <!-- Background dan wadah modal untuk menampilkan informasi profil. -->
+<div class="profile-modal-backdrop" id="profileModal"><div class="profile-modal"><div id="profileModalContent"></div></div></div>
+
+  <!-- Menghubungkan JavaScript untuk notifikasi real-time, animasi, dan penyempurnaan profil. -->
+<script src="../js/realtime-notifications.js"></script><script src="../js/kosmate-motion.js"></script><script src="../js/auth-profile-enhancements.js"></script>
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

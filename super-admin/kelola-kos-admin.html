@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+    <!-- Mengatur karakter agar mendukung huruf dan simbol bahasa Indonesia -->
+    <meta charset="UTF-8">
+
+    <!-- Mengatur tampilan halaman agar responsif pada berbagai ukuran layar -->
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <!-- Judul halaman yang ditampilkan pada tab browser -->
+    <title>Kelola Kos | KosMate</title>
+
+    <!-- Menghubungkan Google Fonts untuk menggunakan jenis huruf Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Menghubungkan file CSS untuk ikon aplikasi -->
+    <link rel="stylesheet" href="../css/icons.css">
+
+    <!-- Menghubungkan file CSS utama aplikasi KosMate -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- Menghubungkan CSS tambahan untuk penyempurnaan tampilan dan interaksi -->
+    <link rel="stylesheet" href="../css/kosmate-polish.css">
+
+    <!-- Menghubungkan CSS tambahan untuk halaman autentikasi dan profil -->
+    <link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+    <script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+        window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem() { return null; }, setItem() { return undefined; }, removeItem() { return undefined; }, clear() { return undefined; } };
+    </script>
+</head>
+
+<body>
+    <!-- Pembungkus utama seluruh tampilan aplikasi -->
+    <div class="app">
+
+        <!-- Sidebar sebagai menu navigasi khusus administrator -->
+        <aside class="sidebar">
+
+            <!-- Logo dan nama aplikasi yang mengarah ke dashboard administrator -->
+            <a class="brand" href="dashboard-admin.html">
+                <span class="brand-mark">
+                    <span class="ico i-home lg"></span>
+                </span>
+                <span class="brand-name">KosMate</span>
+            </a>
+
+            <!-- Label yang menunjukkan kelompok menu administrator -->
+            <div class="menu-label">ADMINISTRATOR</div>
+
+            <!-- Daftar menu navigasi untuk mengelola platform KosMate -->
+            <nav class="menu">
+
+                <!-- Menu untuk membuka halaman dashboard administrator -->
+                <a href="dashboard-admin.html" class="">
+                    <span class="ico">⌂</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <!-- Menu kelola kos yang sedang aktif -->
+                <a href="kelola-kos-admin.html" class="active">
+                    <span class="ico">⌂</span>
+                    <span>Kelola Kos</span>
+                </a>
+
+                <!-- Menu untuk mengelola akun pengguna -->
+                <a href="kelola-pengguna-admin.html" class="">
+                    <span class="ico">♙</span>
+                    <span>Kelola Pengguna</span>
+                </a>
+
+                <!-- Menu untuk melihat dan mengelola transaksi -->
+                <a href="transaksi-admin.html" class="">
+                    <span class="ico">▤</span>
+                    <span>Transaksi</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman laporan -->
+                <a href="laporan-admin.html" class="">
+                    <span class="ico">▥</span>
+                    <span>Laporan</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman pengaturan administrator -->
+                <a href="pengaturan-admin.html" class="">
+                    <span class="ico">⚙</span>
+                    <span>Pengaturan</span>
+                </a>
+            </nav>
+
+            <!-- Bagian bawah sidebar yang berisi informasi bantuan dan tombol keluar -->
+            <div class="sidebar-bottom">
+
+
+                <!-- Tombol untuk keluar dan kembali ke halaman utama aplikasi -->
+                <a class="sidebar-logout" href="../index.html">
+                    <span class="ico i-logout"></span>
+                    <span>Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Bagian utama halaman yang berada di sebelah sidebar -->
+        <div class="main">
+
+            <!-- Header bagian atas halaman administrator -->
+            <header class="topbar">
+
+                <!-- Judul halaman yang sedang dibuka -->
+                <span class="topbar-title">Kelola Kos</span>
+
+                <!-- Bagian kanan header yang berisi notifikasi dan informasi akun -->
+                <div class="topbar-right">
+
+                    <!-- Pembungkus tombol notifikasi dan panel notifikasi -->
+                    <div class="notif-wrap">
+
+                        <!-- Tombol untuk membuka notifikasi administrator -->
+                        <button class="bell has-dot" aria-label="Notifikasi" type="button">
+                            <span class="ico i-bell"></span>
+                        </button>
+
+                        <!-- Tempat menampilkan panel daftar notifikasi -->
+                        <div class="notif-panel" data-notif-panel></div>
+                    </div>
+
+                    <!-- Informasi akun Super Admin yang mengarah ke halaman pengaturan -->
+                    <a class="user-chip" href="pengaturan-admin.html">
+
+                        <!-- Inisial Super Admin pada avatar -->
+                        <span class="avatar">SA</span>
+
+                        <!-- Nama dan peran pengguna yang sedang masuk -->
+                        <span class="user-meta">
+                            <b>Super Admin</b>
+                            <span>Administrator</span>
+                        </span>
+
+                        <!-- Ikon panah untuk menunjukkan menu profil -->
+                        <span class="ico i-chevron-down sm"></span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Konten utama halaman pengelolaan kos -->
+            <main class="content">
+
+                <!-- Navigasi breadcrumb untuk menunjukkan posisi halaman -->
+                <nav class="crumbs">
+                    <a href="dashboard-admin.html">Dashboard</a>
+                    <span class="sep">/</span>
+                    <span class="current">Kelola Kos</span>
+                </nav>
+
+                <!-- Judul utama halaman kelola kos -->
+                <h1 class="page-title">Kelola Kos</h1>
+
+                <!-- Deskripsi singkat mengenai fungsi halaman -->
+                <p class="page-sub">Pantau dan kelola aktivitas platform KosMate.</p>
+
+                <!-- Toolbar untuk melakukan pencarian dan penyaringan data properti -->
+                <div class="admin-toolbar">
+
+                    <!-- Input pencarian berdasarkan nama kos atau nama pemilik -->
+                    <input placeholder="Cari nama kos atau pemilik..." data-admin-search>
+
+                    <!-- Pilihan filter berdasarkan status properti -->
+                    <select id="propertyStatus">
+                        <option value="">Semua status</option>
+                        <option>Aktif</option>
+                        <option>Menunggu</option>
+                        <option>Ditolak</option>
+                    </select>
+
+                    <!-- Pilihan filter berdasarkan nama pemilik kos -->
+                    <select id="propertyOwnerFilter">
+                        <option value="">Semua pemilik</option>
+                        <option>Budi Santoso</option>
+                        <option>Andi Pratama</option>
+                    </select>
+
+                    <!-- Tombol untuk menerapkan pencarian dan filter properti -->
+                    <button class="admin-btn admin-btn-primary" data-admin-filter>
+                        Filter
+                    </button>
+                </div>
+
+                <!-- Panel utama yang menampilkan daftar properti terdaftar -->
+                <section class="admin-panel">
+
+                    <!-- Bagian judul panel dan informasi properti yang perlu diverifikasi -->
+                    <div class="admin-panel-head">
+                        <div>
+                            <h2>Daftar Properti</h2>
+                            <p>Periksa status dan informasi properti yang didaftarkan.</p>
+                        </div>
+
+                        <!-- Penanda jumlah properti yang masih membutuhkan verifikasi -->
+                        <span class="admin-status pending">1 perlu verifikasi</span>
+                    </div>
+
+                    <!-- Pembungkus tabel agar tabel dapat menyesuaikan ukuran layar -->
+                    <div class="admin-table-wrap">
+
+                        <!-- Tabel untuk menampilkan daftar properti yang terdaftar -->
+                        <table class="admin-table" id=adminPropertyTable>
+
+                            <!-- Bagian kepala tabel yang berisi nama setiap kolom -->
+                            <thead>
+                                <tr>
+                                    <th>Nama Properti</th>
+                                    <th>Pemilik</th>
+                                    <th>Jumlah Kamar</th>
+                                    <th>Lokasi</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+
+                            <!-- Bagian isi tabel yang menampilkan data setiap properti -->
+                            <tbody>
+
+                                <!-- Baris data properti pertama dengan status aktif -->
+                                <tr data-status="Aktif" data-owner="Budi Santoso">
+
+                                    <!-- Nama properti dan kode identitas properti -->
+                                    <td class="admin-primary-cell">
+                                        Kos Melati
+                                        <div class="admin-secondary-cell">KOS-001</div>
+                                    </td>
+
+                                    <!-- Nama pemilik properti -->
+                                    <td>Budi Santoso</td>
+
+                                    <!-- Jumlah kamar yang dimiliki properti -->
+                                    <td>10 kamar</td>
+
+                                    <!-- Lokasi properti -->
+                                    <td>Ternate Tengah</td>
+
+                                    <!-- Status properti yang menunjukkan bahwa kos aktif -->
+                                    <td>
+                                        <span class="admin-status ">Aktif</span>
+                                    </td>
+
+                                    <!-- Tombol tindakan untuk melihat detail atau menghapus properti -->
+                                    <td>
+                                        <div class="admin-actions">
+
+                                            <!-- Tombol untuk melihat detail properti -->
+                                            <button class="admin-icon-btn" title="Lihat detail"
+                                                data-property-view>⌕</button>
+
+                                            <!-- Tombol untuk menghapus data properti -->
+                                            <button class="admin-icon-btn" title="Hapus" data-property-delete>×</button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Baris data properti kedua dengan status menunggu verifikasi -->
+                                <tr data-status="Menunggu" data-owner="Andi Pratama">
+
+                                    <!-- Nama properti dan kode identitas properti -->
+                                    <td class="admin-primary-cell">
+                                        Kos Anggrek
+                                        <div class="admin-secondary-cell">KOS-002</div>
+                                    </td>
+
+                                    <!-- Nama pemilik properti -->
+                                    <td>Andi Pratama</td>
+
+                                    <!-- Jumlah kamar yang dimiliki properti -->
+                                    <td>8 kamar</td>
+
+                                    <!-- Lokasi properti -->
+                                    <td>Ternate Selatan</td>
+
+                                    <!-- Status properti yang masih menunggu pemeriksaan -->
+                                    <td>
+                                        <span class="admin-status pending">Menunggu</span>
+                                    </td>
+
+                                    <!-- Tombol tindakan untuk melihat detail atau menghapus properti -->
+                                    <td>
+                                        <div class="admin-actions">
+
+                                            <!-- Tombol untuk melihat detail properti -->
+                                            <button class="admin-icon-btn" title="Lihat detail"
+                                                data-property-view>⌕</button>
+
+                                            <!-- Tombol untuk menghapus data properti -->
+                                            <button class="admin-icon-btn" title="Hapus" data-property-delete>×</button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Baris data properti ketiga dengan status aktif -->
+                                <tr data-status="Aktif" data-owner="Siti Aisyah">
+
+                                    <!-- Nama properti dan kode identitas properti -->
+                                    <td class="admin-primary-cell">
+                                        Kontrakan Sari
+                                        <div class="admin-secondary-cell">KOS-003</div>
+                                    </td>
+
+                                    <!-- Nama pemilik properti -->
+                                    <td>Siti Aisyah</td>
+
+                                    <!-- Jumlah unit yang dimiliki properti -->
+                                    <td>3 unit</td>
+
+                                    <!-- Lokasi properti -->
+                                    <td>Ternate Utara</td>
+
+                                    <!-- Status properti yang menunjukkan bahwa kos aktif -->
+                                    <td>
+                                        <span class="admin-status ">Aktif</span>
+                                    </td>
+
+                                    <!-- Tombol tindakan untuk melihat detail atau menghapus properti -->
+                                    <td>
+                                        <div class="admin-actions">
+
+                                            <!-- Tombol untuk melihat detail properti -->
+                                            <button class="admin-icon-btn" title="Lihat detail"
+                                                data-property-view>⌕</button>
+
+                                            <!-- Tombol untuk menghapus data properti -->
+                                            <button class="admin-icon-btn" title="Hapus" data-property-delete>×</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Bagian navigasi halaman untuk berpindah antarhalaman daftar properti -->
+                    <div class="admin-pagination">
+
+                        <!-- Informasi jumlah data properti yang sedang ditampilkan -->
+                        <span>Menampilkan 1–3 dari 29 properti</span>
+
+                        <!-- Kumpulan tombol navigasi halaman -->
+                        <div class="admin-pagination-controls">
+
+                            <!-- Tombol untuk menuju halaman sebelumnya -->
+                            <button>‹</button>
+
+                            <!-- Tombol halaman pertama yang sedang aktif -->
+                            <button class="active">1</button>
+
+                            <!-- Tombol untuk membuka halaman kedua -->
+                            <button>2</button>
+
+                            <!-- Tombol untuk membuka halaman ketiga -->
+                            <button>3</button>
+
+                            <!-- Tombol untuk menuju halaman berikutnya -->
+                            <button>›</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Footer halaman yang berisi hak cipta dan tautan informasi -->
+            <footer class="footer">
+
+                <!-- Informasi hak cipta aplikasi KosMate -->
+                <span>© 2026 KosMate</span>
+
+                <!-- Navigasi menuju halaman bantuan dan kebijakan privasi -->
+                <nav>
+                    <a href="#">Pusat bantuan</a>
+                    <a href="#">Kebijakan privasi</a>
+                </nav>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Elemen untuk menampilkan pesan sementara atau notifikasi kepada pengguna -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Lapisan latar belakang untuk modal atau jendela informasi -->
+    <div class="profile-modal-backdrop" id="profileModal">
+
+        <!-- Kotak utama yang menampung isi modal -->
+        <div class="profile-modal">
+
+            <!-- Tempat menampilkan konten modal -->
+            <div id="profileModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Menghubungkan JavaScript utama untuk fungsi umum aplikasi -->
+    <script src="../js/main.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk penyempurnaan tampilan dan interaksi -->
+    <script src="../js/enhance.js"></script>
+
+    <!-- Menghubungkan JavaScript khusus untuk perbaikan dashboard administrator -->
+    <script src="../js/admin-fixes.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk perbaikan fungsi atau tampilan tambahan -->
+    <script src="../js/fixes-v2.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk proses persetujuan dan verifikasi properti -->
+    <script src="../js/property-approval.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk fitur notifikasi secara real-time -->
+    <script src="../js/realtime-notifications.js"></script>
+
+    <!-- Menghubungkan kembali CSS khusus untuk revisi tampilan KosMate -->
+    <link rel="stylesheet" href="../css/kosmate-revision.css">
+
+    <!-- Menghubungkan JavaScript untuk menampilkan detail properti administrator -->
+    <script src="../js/admin-property-detail.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk efek animasi pada aplikasi -->
+    <script src="../js/kosmate-motion.js"></script>
+
+    <!-- Menghubungkan JavaScript tambahan untuk fitur autentikasi dan profil -->
+    <script src="../js/auth-profile-enhancements.js"></script>
+
+    <script src="../backend/api-bridge.js" defer></script>
+    <script src="../backend/db-crud.js" defer></script>
+    <script src="../js/kos-crud.js" defer></script>
+</body>
+
+</html>

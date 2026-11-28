@@ -1,0 +1,144 @@
+/* KosMate interaction polish */
+/* Mengatur animasi grafik agar elemen naik secara bertahap dari bawah */
+.km-chart-rise{
+    transform-origin:bottom;
+    animation:kmRise .85s cubic-bezier(.2,.75,.25,1) both
+}
+
+/* Mengatur animasi pertumbuhan batang grafik */
+.km-chart-animate{
+    transform-origin:bottom;
+    animation:kmBarGrow 1.05s cubic-bezier(.18,.75,.25,1) both
+}
+
+/* Grafik gelombang pemilik kos: garis tergambar, garis pembanding tersingkap, area memudar */
+
+/* Memberikan efek garis grafik yang tergambar secara bertahap */
+.owner-wave-svg .wave-line{
+    stroke-dasharray:1 2;
+    animation:kmDraw 1.7s cubic-bezier(.4,.1,.2,1) both
+}
+
+/* Mengatur animasi kemunculan garis grafik pembanding */
+.owner-wave-svg .wave-prev{
+    animation:kmReveal 1.7s cubic-bezier(.4,.1,.2,1) .15s both
+}
+
+/* Memberikan efek kemunculan area di bawah garis grafik secara bertahap */
+.owner-wave-svg .wave-area{
+    animation:kmFade 1.1s ease .6s both
+}
+
+/* Grafik batang Super Admin: batang tumbuh bergantian, label memudar */
+
+/* Mengatur animasi batang grafik agar tumbuh dari bawah secara bergantian */
+/* Nilai --i digunakan untuk mengatur jeda animasi setiap batang */
+.kosmate-bar{
+    transform-origin:bottom;
+    animation:kmBarGrow .95s cubic-bezier(.18,.75,.25,1) both;
+    animation-delay:calc(var(--i,0)*55ms)
+}
+
+/* Memberikan jeda tambahan pada animasi batang grafik berwarna biru */
+.kosmate-bar.blue{
+    animation-delay:calc(var(--i,0)*55ms + 120ms)
+}
+
+/* Mengatur animasi kemunculan label kecil pada setiap kelompok batang grafik */
+.kosmate-bar-group small{
+    animation:kmFade .6s ease both;
+    animation-delay:calc(var(--i,0)*55ms + 250ms)
+}
+
+/* Animasi menunggu sampai grafik terlihat di layar */
+
+/* Menghentikan sementara animasi elemen grafik beserta seluruh elemen turunannya */
+.km-chart-wait,.km-chart-wait *{
+    animation-play-state:paused!important
+}
+
+/* Keyframes untuk animasi grafik yang muncul dengan efek naik dari bawah */
+@keyframes kmRise{
+    from{
+        opacity:.25;
+        transform:scaleY(.08)
+    }
+    to{
+        opacity:1;
+        transform:scaleY(1)
+    }
+}
+
+/* Keyframes untuk animasi batang grafik yang tumbuh secara vertikal */
+@keyframes kmBarGrow{
+    from{
+        transform:scaleY(.05);
+        opacity:.3
+    }
+    to{
+        transform:scaleY(1);
+        opacity:1
+    }
+}
+
+/* Keyframes untuk menggambar garis grafik secara bertahap */
+@keyframes kmDraw{
+    from{
+        stroke-dashoffset:1
+    }
+    to{
+        stroke-dashoffset:0
+    }
+}
+
+/* Keyframes untuk menampilkan garis pembanding dari arah kiri ke kanan */
+@keyframes kmReveal{
+    from{
+        clip-path:inset(-4px 100% -4px -4px)
+    }
+    to{
+        clip-path:inset(-4px -4px -4px -4px)
+    }
+}
+
+/* Keyframes untuk membuat elemen muncul secara perlahan melalui perubahan transparansi */
+@keyframes kmFade{
+    from{
+        opacity:0
+    }
+    to{
+        opacity:1
+    }
+}
+
+/* Mengatur jarak vertikal antar kolom input pada formulir profil */
+.km-profile-form .field{
+    margin:14px 0
+}
+
+/* Membuat input pada formulir profil memenuhi lebar elemen induknya */
+.km-profile-form input{
+    width:100%;
+    box-sizing:border-box
+}
+
+/* Mengatur tampilan pesan kesalahan pada formulir autentikasi */
+.auth-error{
+    color:#c62845;
+    font-size:12px;
+    margin:5px 0
+}
+
+/* Menyesuaikan animasi untuk pengguna yang mengaktifkan pengaturan pengurangan gerakan */
+/* Animasi diganti menjadi efek memudar yang lebih sederhana dan berdurasi singkat */
+@media(prefers-reduced-motion:reduce){
+    .km-chart-rise,
+    .km-chart-animate,
+    .kosmate-bar,
+    .owner-wave-svg .wave-line,
+    .owner-wave-svg .wave-prev,
+    .owner-wave-svg .wave-area{
+        animation-name:kmFade!important;
+        animation-duration:.7s!important
+    }
+}

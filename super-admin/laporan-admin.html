@@ -1,0 +1,515 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+    <!-- Mengatur karakter dan ukuran tampilan halaman agar responsif. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <!-- Judul halaman yang ditampilkan pada tab browser. -->
+    <title>Laporan Super Admin | KosMate</title>
+
+    <!-- Menghubungkan Google Fonts untuk menggunakan jenis huruf Inter. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Memanggil file CSS untuk ikon, tampilan utama, grafik, dan penyempurnaan antarmuka. -->
+    <link rel="stylesheet" href="../css/icons.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/wave-charts.css">
+    <link rel="stylesheet" href="../css/kosmate-revision.css">
+    <link rel="stylesheet" href="../css/kosmate-polish.css">
+    <link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+
+<body>
+    <!-- Pembungkus utama seluruh tampilan aplikasi KosMate. -->
+    <div class="app">
+
+        <!-- Sidebar berisi logo dan menu navigasi administrator. -->
+        <aside class="sidebar">
+
+            <!-- Logo KosMate yang mengarahkan admin ke halaman dashboard. -->
+            <a class="brand" href="dashboard-admin.html">
+                <span class="brand-mark">
+                    <span class="ico i-home lg"></span>
+                </span>
+                <span class="brand-name">KosMate</span>
+            </a>
+
+            <!-- Label untuk menandai bagian menu administrator. -->
+            <div class="menu-label">ADMINISTRATOR</div>
+
+            <!-- Daftar menu navigasi untuk administrator. -->
+            <nav class="menu">
+
+                <!-- Menu untuk membuka halaman dashboard admin. -->
+                <a href="dashboard-admin.html" class="">
+                    <span class="ico">⌂</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <!-- Menu untuk mengelola data properti kos. -->
+                <a href="kelola-kos-admin.html" class="">
+                    <span class="ico">⌂</span>
+                    <span>Kelola Kos</span>
+                </a>
+
+                <!-- Menu untuk mengelola akun pengguna dan pemilik kos. -->
+                <a href="kelola-pengguna-admin.html" class="">
+                    <span class="ico">♙</span>
+                    <span>Kelola Pengguna</span>
+                </a>
+
+                <!-- Menu untuk melihat dan mengelola transaksi. -->
+                <a href="transaksi-admin.html" class="">
+                    <span class="ico">▤</span>
+                    <span>Transaksi</span>
+                </a>
+
+                <!-- Menu laporan yang sedang aktif atau dibuka. -->
+                <a href="laporan-admin.html" class="active">
+                    <span class="ico">▥</span>
+                    <span>Laporan</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman pengaturan administrator. -->
+                <a href="pengaturan-admin.html" class="">
+                    <span class="ico">⚙</span>
+                    <span>Pengaturan</span>
+                </a>
+            </nav>
+
+            <!-- Bagian bawah sidebar yang berisi informasi bantuan dan tombol keluar. -->
+            <div class="sidebar-bottom">
+
+
+
+                <!-- Tombol keluar yang mengarahkan admin ke halaman utama aplikasi. -->
+                <a class="sidebar-logout" href="../index.html">
+                    <span class="ico i-logout"></span>
+                    <span>Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Bagian utama halaman yang berada di sebelah kanan sidebar. -->
+        <div class="main">
+
+            <!-- Topbar berisi judul halaman, notifikasi, dan informasi akun admin. -->
+            <header class="topbar">
+
+                <!-- Judul halaman laporan administrator. -->
+                <span class="topbar-title">Laporan Super Admin</span>
+
+                <!-- Bagian kanan topbar untuk notifikasi dan informasi akun. -->
+                <div class="topbar-right">
+
+                    <!-- Pembungkus tombol notifikasi dan panel pemberitahuan. -->
+                    <div class="notif-wrap">
+
+                        <!-- Tombol untuk membuka notifikasi. -->
+                        <button class="bell has-dot" aria-label="Notifikasi" type="button">
+                            <span class="ico i-bell"></span>
+                        </button>
+
+                        <!-- Tempat untuk menampilkan daftar notifikasi. -->
+                        <div class="notif-panel" data-notif-panel></div>
+                    </div>
+
+                    <!-- Informasi akun Super Admin yang mengarah ke halaman pengaturan. -->
+                    <a class="user-chip" href="pengaturan-admin.html">
+
+                        <!-- Inisial akun administrator yang ditampilkan sebagai avatar. -->
+                        <span class="avatar">SA</span>
+
+                        <!-- Nama dan jenis akun yang sedang digunakan. -->
+                        <span class="user-meta">
+                            <b>Super Admin</b>
+                            <span>Administrator</span>
+                        </span>
+
+                        <!-- Ikon panah pada bagian informasi akun. -->
+                        <span class="ico i-chevron-down sm"></span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Konten utama halaman laporan Super Admin. -->
+            <main class="content">
+
+                <!-- Breadcrumb untuk menunjukkan posisi halaman saat ini. -->
+                <nav class="crumbs">
+                    <a href="dashboard-admin.html">Dashboard</a>
+                    <span class="sep">/</span>
+                    <span class="current">Laporan Super Admin</span>
+                </nav>
+
+                <!-- Judul dan deskripsi singkat halaman laporan. -->
+                <h1 class="page-title">Laporan Super Admin</h1>
+                <p class="page-sub">Pantau dan kelola aktivitas platform KosMate.</p>
+
+                <!-- Bagian kepala laporan yang berisi judul ringkasan dan pilihan periode. -->
+                <div class="admin-report-head">
+
+                    <!-- Judul dan keterangan ringkasan kinerja platform. -->
+                    <div>
+                        <h2 style="font-size:14px">Ringkasan kinerja platform</h2>
+                        <p class="page-sub" style="margin:4px 0 0">
+                            Data laporan berdasarkan periode yang dipilih.
+                        </p>
+                    </div>
+
+                    <!-- Bagian untuk memilih tahun laporan dan mengekspor laporan. -->
+                    <div style="display:flex;gap:8px;align-items:center">
+
+                        <!-- Pilihan tahun yang digunakan untuk menentukan periode laporan. -->
+                        <select id="reportYear">
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                        </select>
+
+                        <!-- Tombol untuk mengekspor data laporan. -->
+                        <button class="admin-btn admin-btn-primary" data-export-report>
+                            Ekspor laporan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kumpulan kartu statistik yang menampilkan ringkasan kinerja platform. -->
+                <div class="admin-stat-grid">
+
+                    <!-- Kartu statistik untuk menampilkan total pendapatan. -->
+                    <article class="admin-stat">
+                        <div class="admin-stat-top">
+                            <span class="admin-stat-label">Total Pendapatan</span>
+                            <span class="admin-stat-icon">↗</span>
+                        </div>
+
+                        <!-- Nilai total pendapatan pada periode tahun berjalan. -->
+                        <div class="admin-stat-value">Rp24,5 jt</div>
+
+                        <!-- Keterangan periode data pendapatan. -->
+                        <div class="admin-stat-note">Periode tahun berjalan</div>
+                    </article>
+
+                    <!-- Kartu statistik untuk menampilkan jumlah transaksi. -->
+                    <article class="admin-stat">
+                        <div class="admin-stat-top">
+                            <span class="admin-stat-label">Total Transaksi</span>
+                            <span class="admin-stat-icon">▤</span>
+                        </div>
+
+                        <!-- Jumlah seluruh transaksi yang tercatat. -->
+                        <div class="admin-stat-value">186</div>
+
+                        <!-- Keterangan mengenai data transaksi. -->
+                        <div class="admin-stat-note">Transaksi tercatat</div>
+                    </article>
+
+                    <!-- Kartu statistik untuk menampilkan jumlah properti kos aktif. -->
+                    <article class="admin-stat">
+                        <div class="admin-stat-top">
+                            <span class="admin-stat-label">Kos Aktif</span>
+                            <span class="admin-stat-icon">⌂</span>
+                        </div>
+
+                        <!-- Jumlah properti kos yang tersedia. -->
+                        <div class="admin-stat-value">42</div>
+
+                        <!-- Keterangan mengenai properti yang tersedia. -->
+                        <div class="admin-stat-note">Properti tersedia</div>
+                    </article>
+
+                    <!-- Kartu statistik untuk menampilkan jumlah pengguna aktif. -->
+                    <article class="admin-stat">
+                        <div class="admin-stat-top">
+                            <span class="admin-stat-label">Pengguna Aktif</span>
+                            <span class="admin-stat-icon">♙</span>
+                        </div>
+
+                        <!-- Jumlah akun pengguna yang berstatus aktif. -->
+                        <div class="admin-stat-value">228</div>
+
+                        <!-- Keterangan mengenai akun pengguna. -->
+                        <div class="admin-stat-note">Akun aktif</div>
+                    </article>
+                </div>
+
+                <!-- Bagian yang membagi tampilan grafik dan tabel laporan menjadi dua kolom. -->
+                <div class="admin-grid-2">
+
+                    <!-- Panel pertama untuk menampilkan grafik transaksi dan pendapatan. -->
+                    <section class="admin-panel">
+
+                        <!-- Kepala panel grafik berisi judul dan pilihan tampilan periode. -->
+                        <div class="admin-panel-head">
+                            <div>
+                                <!-- ID digunakan untuk menghubungkan judul grafik dengan JavaScript. -->
+                                <h2 id="reportChartTitle">
+                                    Transaksi & Pendapatan Bulanan · 2026
+                                </h2>
+                                <p>Perbandingan jumlah transaksi dan pendapatan KosMate</p>
+                            </div>
+
+                            <!-- Tombol untuk memilih tampilan grafik berdasarkan bulan atau tahun. -->
+                            <div class="admin-report-controls">
+                                <button type="button" class="active" data-report-mode="month">
+                                    Per Bulan
+                                </button>
+                                <button type="button" data-report-mode="year">
+                                    Per Tahun
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Keterangan warna yang digunakan pada grafik. -->
+                        <div class="admin-chart-legend">
+                            <!-- Warna pink mewakili data jumlah transaksi. -->
+                            <span>
+                                <i class="pink"></i>
+                                Transaksi
+                            </span>
+
+                            <!-- Warna biru mewakili data pendapatan. -->
+                            <span>
+                                <i class="blue"></i>
+                                Pendapatan
+                            </span>
+                        </div>
+
+                        <!-- Area tempat grafik laporan akan ditampilkan oleh JavaScript. -->
+                        <div class="admin-report-chart" id="reportChart"></div>
+                    </section>
+
+                    <!-- Panel kedua untuk menampilkan ringkasan transaksi setiap bulan. -->
+                    <section class="admin-panel">
+
+                        <!-- Kepala panel tabel transaksi bulanan. -->
+                        <div class="admin-panel-head">
+                            <div>
+                                <h2>Transaksi Per Bulan</h2>
+                                <p>Ringkasan transaksi dan pendapatan tahun terpilih.</p>
+                            </div>
+                        </div>
+
+                        <!-- Pembungkus tabel agar dapat menyesuaikan ukuran area tampilan. -->
+                        <div class="admin-table-wrap">
+
+                            <!-- Tabel berisi jumlah transaksi dan pendapatan setiap bulan. -->
+                            <table class="admin-table" id="monthlyReportTable">
+
+                                <!-- Kepala tabel yang berisi nama setiap kolom. -->
+                                <thead>
+                                    <tr>
+                                        <th>Bulan</th>
+                                        <th>Jumlah Transaksi</th>
+                                        <th>Total Pendapatan</th>
+                                    </tr>
+                                </thead>
+
+                                <!-- Isi tabel yang menampilkan data laporan bulanan. -->
+                                <tbody>
+
+                                    <!-- Data transaksi dan pendapatan bulan Januari. -->
+                                    <tr>
+                                        <td>Januari</td>
+                                        <td>18</td>
+                                        <td>Rp2.430.000</td>
+                                    </tr>
+
+                                    <!-- Data transaksi dan pendapatan bulan Februari. -->
+                                    <tr>
+                                        <td>Februari</td>
+                                        <td>22</td>
+                                        <td>Rp2.970.000</td>
+                                    </tr>
+
+                                    <!-- Data transaksi dan pendapatan bulan Maret. -->
+                                    <tr>
+                                        <td>Maret</td>
+                                        <td>28</td>
+                                        <td>Rp3.780.000</td>
+                                    </tr>
+
+                                    <!-- Data transaksi dan pendapatan bulan April. -->
+                                    <tr>
+                                        <td>April</td>
+                                        <td>31</td>
+                                        <td>Rp4.185.000</td>
+                                    </tr>
+
+                                    <!-- Data transaksi dan pendapatan bulan Mei. -->
+                                    <tr>
+                                        <td>Mei</td>
+                                        <td>36</td>
+                                        <td>Rp4.860.000</td>
+                                    </tr>
+
+                                    <!-- Data transaksi dan pendapatan bulan Juni. -->
+                                    <tr>
+                                        <td>Juni</td>
+                                        <td>42</td>
+                                        <td>Rp5.670.000</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Panel untuk menampilkan arsip atau riwayat laporan yang telah dibuat. -->
+                <section class="admin-panel">
+
+                    <!-- Kepala panel riwayat laporan. -->
+                    <div class="admin-panel-head">
+                        <div>
+                            <h2>Riwayat Laporan</h2>
+                            <p>Arsip laporan pendapatan dan aktivitas platform.</p>
+                        </div>
+                    </div>
+
+                    <!-- Pembungkus tabel riwayat laporan. -->
+                    <div class="admin-table-wrap">
+
+                        <!-- Tabel yang berisi daftar laporan yang telah dibuat. -->
+                        <table class="admin-table">
+
+                            <!-- Kepala tabel yang menjelaskan informasi setiap laporan. -->
+                            <thead>
+                                <tr>
+                                    <th>Nama Laporan</th>
+                                    <th>Periode</th>
+                                    <th>Tanggal Dibuat</th>
+                                    <th>Dibuat Oleh</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+
+                            <!-- Isi tabel berupa daftar arsip laporan. -->
+                            <tbody>
+
+                                <!-- Riwayat laporan pendapatan periode Oktober 2026. -->
+                                <tr>
+                                    <td>Laporan Pendapatan</td>
+                                    <td>Oktober 2026</td>
+                                    <td>02 Nov 2026</td>
+                                    <td>Super Admin</td>
+                                    <td>
+                                        <span class="admin-status">Selesai</span>
+                                    </td>
+
+                                    <!-- Tombol untuk mengunduh laporan pendapatan. -->
+                                    <td>
+                                        <button class="admin-icon-btn" data-export-report title="Unduh">↓</button>
+                                    </td>
+                                </tr>
+
+                                <!-- Riwayat laporan transaksi periode September 2026. -->
+                                <tr>
+                                    <td>Laporan Transaksi</td>
+                                    <td>September 2026</td>
+                                    <td>01 Okt 2026</td>
+                                    <td>Super Admin</td>
+                                    <td>
+                                        <span class="admin-status">Selesai</span>
+                                    </td>
+
+                                    <!-- Tombol untuk mengunduh laporan transaksi. -->
+                                    <td>
+                                        <button class="admin-icon-btn" data-export-report title="Unduh">↓</button>
+                                    </td>
+                                </tr>
+
+                                <!-- Riwayat laporan pengguna periode Agustus 2026. -->
+                                <tr>
+                                    <td>Laporan Pengguna</td>
+                                    <td>Agustus 2026</td>
+                                    <td>02 Sep 2026</td>
+                                    <td>Super Admin</td>
+                                    <td>
+                                        <span class="admin-status">Selesai</span>
+                                    </td>
+
+                                    <!-- Tombol untuk mengunduh laporan pengguna. -->
+                                    <td>
+                                        <button class="admin-icon-btn" data-export-report title="Unduh">↓</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Footer halaman yang berisi hak cipta dan tautan informasi. -->
+            <footer class="footer">
+                <span>© 2026 KosMate</span>
+
+                <!-- Tautan menuju pusat bantuan dan kebijakan privasi. -->
+                <nav>
+                    <a href="#">Pusat bantuan</a>
+                    <a href="#">Kebijakan privasi</a>
+                </nav>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Elemen untuk menampilkan pesan atau pemberitahuan singkat kepada admin. -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Latar belakang dan wadah modal untuk menampilkan konten profil. -->
+    <div class="profile-modal-backdrop" id="profileModal">
+        <div class="profile-modal">
+
+            <!-- Tempat untuk memasukkan konten modal melalui JavaScript. -->
+            <div id="profileModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Memanggil file JavaScript untuk mengatur fungsi dan interaksi halaman. -->
+    <script src="../js/main.js"></script>
+    <script src="../js/enhance.js"></script>
+    <script src="../js/admin-fixes.js"></script>
+    <script src="../js/fixes-v2.js"></script>
+    <script src="../js/ui-repairs.js"></script>
+    <script src="../js/realtime-notifications.js"></script>
+    <script src="../js/admin-bar-charts.js"></script>
+    <script src="../js/kosmate-motion.js"></script>
+    <script src="../js/auth-profile-enhancements.js"></script>
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

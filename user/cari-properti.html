@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+<!-- Mengatur karakter dan tampilan halaman agar responsif pada berbagai perangkat. -->
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+
+<!-- Judul halaman yang ditampilkan pada tab browser. -->
+<title>Cari Properti — KosMate</title>
+
+<!-- Menghubungkan Google Fonts untuk menggunakan jenis huruf Inter. -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+
+<!-- Menghubungkan file CSS untuk ikon dan tampilan utama aplikasi. -->
+<link href="../css/icons.css" rel="stylesheet"/>
+<link href="../css/style.css" rel="stylesheet"/>
+
+<!-- Menghubungkan stylesheet tambahan untuk penyempurnaan tampilan dan profil pengguna. -->
+<link rel="stylesheet" href="../css/kosmate-polish.css">
+<link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+
+<!-- Body menggunakan tema biru dan mengaktifkan filter properti bawaan. -->
+<body class="theme-blue" data-native-property-filters="true">
+
+<div class="app">
+
+<!-- Sidebar merupakan bagian navigasi utama aplikasi KosMate. -->
+<aside class="sidebar">
+
+<!-- Logo dan nama aplikasi yang mengarah ke halaman dashboard. -->
+<a class="brand" href="dashboard.html">
+<span class="brand-mark"><span aria-hidden="true" class="ico i-home lg"></span></span>
+<span class="brand-name">KosMate</span>
+</a>
+
+<!-- Daftar menu navigasi untuk pengguna. -->
+<div class="menu-label">Menu Utama</div>
+<nav aria-label="Menu utama" class="menu">
+
+<!-- Menu Beranda. -->
+<a href="dashboard.html"><span aria-hidden="true" class="ico i-home"></span><span>Beranda</span></a>
+
+<!-- Menu Cari Properti yang sedang aktif. -->
+<a aria-current="page" class="active" href="semua-properti.html"><span aria-hidden="true" class="ico i-search"></span><span>Cari Properti</span></a>
+
+<!-- Menu untuk melihat properti favorit. -->
+<a href="favorit.html"><span aria-hidden="true" class="ico i-heart"></span><span>Favorit</span></a>
+
+<!-- Menu untuk melihat riwayat aktivitas pengguna. -->
+<a href="riwayat.html"><span aria-hidden="true" class="ico i-history"></span><span>Riwayat</span></a>
+
+<!-- Menu untuk mengakses profil pengguna. -->
+<a href="profil.html"><span aria-hidden="true" class="ico i-user"></span><span>Profil</span></a>
+</nav>
+
+<!-- Bagian bawah sidebar yang berisi bantuan dan tombol keluar. -->
+<div class="sidebar-bottom">
+
+<!-- Informasi bantuan untuk pengguna KosMate. -->
+<div class="sidebar-help">
+<strong>Butuh bantuan mencari?</strong>
+        Tim KosMate siap membantumu.
+        <br/><a href="#">Hubungi kami →</a>
+</div>
+
+<!-- Tombol untuk keluar dari aplikasi. -->
+<a class="sidebar-logout" href="../index.html"><span aria-hidden="true" class="ico i-logout"></span><span>Keluar</span></a>
+</div>
+</aside>
+
+<!-- Bagian utama aplikasi yang menampilkan konten halaman. -->
+<div class="main">
+
+<!-- Topbar berisi judul halaman, notifikasi, dan informasi pengguna. -->
+<header class="topbar">
+
+<span class="topbar-title">Cari Properti</span>
+
+<div class="topbar-right">
+
+<!-- Tombol notifikasi beserta panel untuk menampilkan pemberitahuan. -->
+<div class="notif-wrap">
+<button aria-label="Notifikasi" class="bell" type="button">
+<span aria-hidden="true" class="ico i-bell"></span>
+</button>
+<div class="notif-panel" data-notif-panel=""></div>
+</div>
+
+<!-- Menampilkan avatar, nama, dan jenis akun pengguna. -->
+<div class="user-chip">
+<span class="avatar">AP</span>
+<span class="user-meta"><b>Andi Pratama</b><span>Pencari Kos</span></span>
+<span aria-hidden="true" class="ico i-chevron-down sm"></span>
+</div>
+
+</div>
+</header>
+
+<!-- Konten utama halaman pencarian properti. -->
+<main class="content">
+
+<!-- Judul dan deskripsi halaman pencarian. -->
+<h1 class="page-title">Cari Properti</h1>
+<p class="page-sub">Temukan kos yang sesuai dengan kebutuhanmu.</p>
+
+<!-- Form untuk mencari properti berdasarkan kata kunci dan beberapa filter. -->
+<form class="filter-box" id="filterForm" onsubmit="return false">
+
+<!-- Input pencarian berdasarkan nama kos atau lokasi. -->
+<label class="search-line">
+<span aria-hidden="true" class="ico i-search sm"></span>
+<input id="q" placeholder="Cari nama kos atau lokasi..." type="search"/>
+</label>
+
+<div class="filter-grid">
+
+<!-- Filter lokasi untuk memilih wilayah properti. -->
+<div>
+<span class="filter-label">Lokasi</span>
+<div class="dd" data-dd="lokasi">
+
+<!-- Tombol untuk membuka pilihan lokasi. -->
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" type="button">
+<span class="val" data-default="Semua lokasi">Semua lokasi</span>
+<span aria-hidden="true" class="ico i-chevron-down sm caret"></span>
+</button>
+
+<!-- Daftar pilihan lokasi menggunakan radio button. -->
+<div aria-label="Filter lokasi" class="dd-panel" role="dialog">
+<h4>Lokasi</h4>
+<label class="dd-opt"><input checked="" name="lokasi" type="radio" value="all"/> Semua lokasi</label>
+<label class="dd-opt"><input name="lokasi" type="radio" value="ternate-tengah"/> Ternate Tengah</label>
+<label class="dd-opt"><input name="lokasi" type="radio" value="ternate-selatan"/> Ternate Selatan</label>
+<label class="dd-opt"><input name="lokasi" type="radio" value="ternate-utara"/> Ternate Utara</label>
+
+<!-- Tombol untuk mengatur ulang atau menerapkan pilihan lokasi. -->
+<div class="dd-actions">
+<button class="dd-reset" type="button">Reset</button>
+<button class="btn btn-primary btn-sm dd-apply" type="button">Terapkan</button>
+</div>
+<p class="dd-note">Pilihan belum diterapkan ke hasil.</p>
+</div>
+</div>
+</div>
+
+<!-- Filter harga untuk membatasi rentang harga properti. -->
+<div>
+<span class="filter-label">Harga</span>
+<div class="dd" data-dd="harga">
+
+<!-- Tombol untuk membuka pilihan rentang harga. -->
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" type="button">
+<span class="val" data-default="Semua harga">Semua harga</span>
+<span aria-hidden="true" class="ico i-chevron-down sm caret"></span>
+</button>
+
+<!-- Daftar pilihan harga menggunakan radio button. -->
+<div aria-label="Filter harga" class="dd-panel" role="dialog">
+<h4>Harga <span aria-hidden="true" class="ico i-chevron-down sm"></span></h4>
+<label class="dd-opt"><input checked="" name="harga" type="radio" value="all"/> Semua harga</label>
+<label class="dd-opt"><input name="harga" type="radio" value="600-800"/> Rp600.000–Rp800.000</label>
+<label class="dd-opt"><input name="harga" type="radio" value="800-1000"/> Rp800.001–Rp1.000.000</label>
+<label class="dd-opt"><input name="harga" type="radio" value="1000+"/> Di atas Rp1.000.000</label>
+
+<!-- Tombol reset dan terapkan filter harga. -->
+<div class="dd-actions">
+<button class="dd-reset" type="button">Reset</button>
+<button class="btn btn-primary btn-sm dd-apply" type="button">Terapkan</button>
+</div>
+<p class="dd-note">Pilihan belum diterapkan ke hasil.</p>
+</div>
+</div>
+</div>
+
+<!-- Filter tipe properti berdasarkan jenis penghuni atau bangunan. -->
+<div>
+<span class="filter-label">Tipe Properti</span>
+<div class="dd" data-dd="tipe">
+
+<!-- Tombol untuk membuka pilihan tipe properti. -->
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" type="button">
+<span class="val" data-default="Semua tipe">Semua tipe</span>
+<span aria-hidden="true" class="ico i-chevron-down sm caret"></span>
+</button>
+
+<!-- Pilihan tipe properti menggunakan radio button. -->
+<div aria-label="Filter tipe properti" class="dd-panel" role="dialog">
+<h4>Tipe Properti</h4>
+<label class="dd-opt"><input checked="" name="tipe" type="radio" value="all"/> Semua tipe</label>
+<label class="dd-opt"><input name="tipe" type="radio" value="putri"/> Kos Putri</label>
+<label class="dd-opt"><input name="tipe" type="radio" value="putra"/> Kos Putra</label>
+<label class="dd-opt"><input name="tipe" type="radio" value="campur"/> Kos Campur</label>
+<label class="dd-opt"><input name="tipe" type="radio" value="kontrakan"/> Kontrakan</label>
+
+<!-- Tombol untuk mengatur ulang dan menerapkan filter tipe properti. -->
+<div class="dd-actions">
+<button class="dd-reset" type="button">Reset</button>
+<button class="btn btn-primary btn-sm dd-apply" type="button">Terapkan</button>
+</div>
+<p class="dd-note">Pilihan belum diterapkan ke hasil.</p>
+</div>
+</div>
+</div>
+
+<!-- Filter fasilitas untuk mencari properti berdasarkan fasilitas yang tersedia. -->
+<div>
+<span class="filter-label">Fasilitas</span>
+<div class="dd" data-dd="fasilitas">
+
+<!-- Tombol untuk membuka pilihan fasilitas. -->
+<button aria-expanded="false" aria-haspopup="true" class="dd-btn" type="button">
+<span class="val" data-default="Pilih fasilitas">Pilih fasilitas</span>
+<span aria-hidden="true" class="ico i-chevron-down sm caret"></span>
+</button>
+
+<!-- Pilihan fasilitas menggunakan checkbox sehingga dapat memilih lebih dari satu. -->
+<div aria-label="Filter fasilitas" class="dd-panel" role="dialog">
+<h4>Fasilitas <span aria-hidden="true" class="ico i-chevron-down sm"></span></h4>
+<label class="dd-opt"><input name="fasilitas" type="checkbox" value="ac"/> AC</label>
+<label class="dd-opt"><input name="fasilitas" type="checkbox" value="wifi"/> Wi-Fi</label>
+<label class="dd-opt"><input name="fasilitas" type="checkbox" value="kmdalam"/> Kamar mandi dalam</label>
+<label class="dd-opt"><input name="fasilitas" type="checkbox" value="dapur"/> Dapur</label>
+<label class="dd-opt"><input name="fasilitas" type="checkbox" value="parkir"/> Parkir</label>
+
+<!-- Tombol untuk mengatur ulang dan menerapkan filter fasilitas. -->
+<div class="dd-actions">
+<button class="dd-reset" type="button">Reset</button>
+<button class="btn btn-primary btn-sm dd-apply" type="button">Terapkan</button>
+</div>
+<p class="dd-note">Pilihan belum diterapkan ke hasil.</p>
+</div>
+</div>
+</div>
+
+<!-- Tombol untuk menjalankan pencarian berdasarkan filter yang dipilih. -->
+<button class="btn btn-blue" id="btnCari" style="height:40px" type="submit">Cari Properti</button>
+</div>
+</form>
+
+<!-- Menampilkan jumlah hasil pencarian dan pilihan pengurutan properti. -->
+<div class="result-line">
+<span id="resultCount">Menampilkan 1–24 dari 24 properti</span>
+<span class="sort">Urutkan: <span class="sort-select">Terbaru <span aria-hidden="true" class="ico i-chevron-down sm"></span></span></span>
+</div>
+
+<!-- Grid untuk menampilkan daftar properti dalam bentuk kartu. -->
+<div class="grid-4" id="propGrid">
+
+<!-- Kartu properti Kos Melati beserta lokasi, tipe, fasilitas, harga, dan ketersediaan. -->
+<article class="prop" data-fac="ac,wifi,kmdalam" data-location="ternate-tengah" data-price="750000" data-type="putri">
+<div class="prop-img"><img alt="Kos Melati" src="../images/kos-melati.jpg"/><span class="tag">Kos Putri</span>
+<button aria-label="Simpan ke favorit" class="fav"><span aria-hidden="true" class="ico i-heart"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body">
+<div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=melati">Kos Melati</a><span class="rating">★ 4.8</span></div>
+<div class="prop-addr">Jl. Cempaka No. 15, Ternate</div>
+<div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div>
+<div class="prop-foot" style="display:block"><span class="price">Rp750.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">4 kamar tersedia</div></div>
+</div>
+</article>
+
+<!-- Kartu properti Kos Anggrek. -->
+<article class="prop" data-fac="ac,wifi,parkir" data-location="ternate-tengah" data-price="600000" data-type="campur">
+<div class="prop-img"><img alt="Kos Anggrek" src="../images/kos-anggrek.jpg"/><span class="tag">Kos Campur</span>
+<button aria-label="Simpan ke favorit" class="fav"><span aria-hidden="true" class="ico i-heart"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body">
+<div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=anggrek">Kos Anggrek</a><span class="rating">★ 4.6</span></div>
+<div class="prop-addr">Jl. Kenari No. 5, Ternate</div>
+<div class="prop-fac">AC • Wi-Fi • Parkir</div>
+<div class="prop-foot" style="display:block"><span class="price">Rp600.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">6 kamar tersedia</div></div>
+</div>
+</article>
+
+<!-- Kartu properti Kontrakan Sari. -->
+<article class="prop" data-fac="ac,kmdalam,dapur" data-location="ternate-tengah" data-price="1500000" data-type="kontrakan">
+<div class="prop-img"><img alt="Kontrakan Sari" src="../images/kontrakan-sari.jpg"/><span class="tag">Kontrakan</span>
+<button aria-label="Simpan ke favorit" class="fav"><span aria-hidden="true" class="ico i-heart"></span></button><span class="state warn">Hampir Penuh</span></div>
+<div class="prop-body">
+<div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=sari">Kontrakan Sari</a><span class="rating">★ 4.8</span></div>
+<div class="prop-addr">Jl. Melati No. 8, Ternate</div>
+<div class="prop-fac">AC • Kamar mandi dalam • Dapur</div>
+<div class="prop-foot" style="display:block"><span class="price">Rp1.500.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 unit tersedia</div></div>
+</div>
+</article>
+
+<!-- Kartu properti Kos Dahlia. -->
+<article class="prop" data-fac="wifi,dapur,parkir" data-location="ternate-tengah" data-price="800000" data-type="putra">
+<div class="prop-img"><img alt="Kos Dahlia" src="../images/kos-dahlia.jpg"/><span class="tag">Kos Putra</span>
+<button aria-label="Simpan ke favorit" class="fav"><span aria-hidden="true" class="ico i-heart"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body">
+<div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=dahlia">Kos Dahlia</a><span class="rating">★ 4.5</span></div>
+<div class="prop-addr">Jl. Diponegoro No. 3, Ternate</div>
+<div class="prop-fac">Wi-Fi • Dapur • Parkir</div>
+<div class="prop-foot" style="display:block"><span class="price">Rp800.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">3 kamar tersedia</div></div>
+</div>
+</article>
+
+<!-- Kartu properti Kos Mawar. -->
+<article class="prop" data-fac="ac,wifi,parkir" data-location="ternate-tengah" data-price="950000" data-type="putri">
+<div class="prop-img"><img alt="Kos Mawar" src="../images/kos-mawar.jpg"/><span class="tag">Kos Putri</span>
+<button aria-label="Simpan ke favorit" class="fav"><span aria-hidden="true" class="ico i-heart"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body">
+<div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=mawar">Kos Mawar</a><span class="rating">★ 4.3</span></div>
+<div class="prop-addr">Jl. Merdeka No. 6, Ternate</div>
+<div class="prop-fac">AC • Wi-Fi • Parkir</div>
+<div class="prop-foot" style="display:block"><span class="price">Rp950.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div>
+</div>
+</article>
+
+<!-- Kartu properti Kos Sakura. -->
+<article class="prop" data-fac="ac,wifi,kmdalam" data-location="ternate-tengah" data-price="700000" data-type="putri">
+<div class="prop-img"><img alt="Kos Sakura" src="../images/kos-sakura.jpg"/><span class="tag">Kos Putri</span>
+<button aria-label="Simpan ke favorit" class="fav"><span aria-hidden="true" class="ico i-heart"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body">
+<div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=sakura">Kos Sakura</a><span class="rating">★ 4.7</span></div>
+<div class="prop-addr">Jl. Pemuda No. 18, Ternate</div>
+<div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div>
+<div class="prop-foot" style="display:block"><span class="price">Rp700.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">5 kamar tersedia</div></div>
+</div>
+</article>
+
+<!-- Kartu properti Kos Lestari. -->
+<article class="prop" data-fac="wifi,dapur,parkir" data-location="ternate-tengah" data-price="850000" data-type="campur">
+<div class="prop-img"><img alt="Kos Lestari" src="../images/kos-lestari.jpg"/><span class="tag">Kos Campur</span>
+<button aria-label="Simpan ke favorit" class="fav"><span aria-hidden="true" class="ico i-heart"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body">
+<div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=lestari">Kos Lestari</a><span class="rating">★ 4.6</span></div>
+<div class="prop-addr">Jl. Pahlawan No. 3, Ternate</div>
+<div class="prop-fac">Wi-Fi • Dapur • Parkir</div>
+<div class="prop-foot" style="display:block"><span class="price">Rp850.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">4 kamar tersedia</div></div>
+</div>
+</article>
+
+<!-- Kartu properti Kos Seruni. -->
+<article class="prop" data-fac="ac,wifi,kmdalam" data-location="ternate-tengah" data-price="900000" data-type="putri">
+<div class="prop-img"><img alt="Kos Seruni" src="../images/kos-seruni.jpg"/><span class="tag">Kos Putri</span>
+<button aria-label="Simpan ke favorit" class="fav"><span aria-hidden="true" class="ico i-heart"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body">
+<div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=seruni">Kos Seruni</a><span class="rating">★ 4.2</span></div>
+<div class="prop-addr">Jl. Pattimura No. 20, Ternate</div>
+<div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div>
+<div class="prop-foot" style="display:block"><span class="price">Rp900.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">3 kamar tersedia</div></div>
+</div>
+</article>
+
+<!-- Pesan yang ditampilkan ketika tidak ada properti yang sesuai dengan filter. -->
+<p class="no-result" id="noResult">Belum ada properti yang cocok dengan filter ini. Coba ubah harga atau fasilitas.</p>
+
+<!-- Kartu properti tambahan untuk melengkapi daftar hasil pencarian. -->
+<article class="prop" data-price="850000" data-fac="ac,wifi,kmdalam" data-location="ternate-tengah" data-type="putri">
+<div class="prop-img"><img src="../images/kos-dahlia.jpg" alt="Kos Flamboyan"><span class="tag">Kos Putri</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=flamboyan">Kos Flamboyan</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Flamboyan No. 12, Ternate Tengah</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp850.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Bougenville di Ternate Selatan. -->
+<article class="prop" data-price="700000" data-fac="ac,wifi,kmdalam" data-location="ternate-selatan" data-type="campur">
+<div class="prop-img"><img src="../images/kos-lestari.jpg" alt="Kos Bougenville"><span class="tag">Kos Campur</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=bougenville">Kos Bougenville</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Bougenville No. 4, Ternate Selatan</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp700.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Cendana di Ternate Utara. -->
+<article class="prop" data-price="780000" data-fac="ac,wifi,kmdalam" data-location="ternate-utara" data-type="putra">
+<div class="prop-img"><img src="../images/kos-melati.jpg" alt="Kos Cendana"><span class="tag">Kos Putra</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=cendana">Kos Cendana</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Cendana No. 9, Ternate Utara</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp780.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Kemuning. -->
+<article class="prop" data-price="820000" data-fac="ac,wifi,kmdalam" data-location="ternate-tengah" data-type="putri">
+<div class="prop-img"><img src="../images/kos-mawar.jpg" alt="Kos Kemuning"><span class="tag">Kos Putri</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=kemuning">Kos Kemuning</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Kemuning No. 2, Ternate Tengah</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp820.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Teratai. -->
+<article class="prop" data-price="680000" data-fac="ac,wifi,kmdalam" data-location="ternate-selatan" data-type="campur">
+<div class="prop-img"><img src="../images/kos-anggrek.jpg" alt="Kos Teratai"><span class="tag">Kos Campur</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=teratai">Kos Teratai</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Teratai No. 15, Ternate Selatan</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp680.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Angsa. -->
+<article class="prop" data-price="900000" data-fac="ac,wifi,kmdalam" data-location="ternate-utara" data-type="putra">
+<div class="prop-img"><img src="../images/kos-cempaka.jpg" alt="Kos Angsa"><span class="tag">Kos Putra</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=angsa">Kos Angsa</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Angsa No. 3, Ternate Utara</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp900.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Mawar Putih. -->
+<article class="prop" data-price="750000" data-fac="ac,wifi,kmdalam" data-location="ternate-tengah" data-type="putri">
+<div class="prop-img"><img src="../images/kos-sakura.jpg" alt="Kos Mawar Putih"><span class="tag">Kos Putri</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=mawar-putih">Kos Mawar Putih</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Mawar Putih No. 7, Ternate Tengah</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp750.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Pala. -->
+<article class="prop" data-price="720000" data-fac="ac,wifi,kmdalam" data-location="ternate-selatan" data-type="campur">
+<div class="prop-img"><img src="../images/kos-seruni.jpg" alt="Kos Pala"><span class="tag">Kos Campur</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=pala">Kos Pala</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Pala No. 18, Ternate Selatan</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp720.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Kelapa. -->
+<article class="prop" data-price="650000" data-fac="ac,wifi,kmdalam" data-location="ternate-utara" data-type="putra">
+<div class="prop-img"><img src="../images/kos-kenanga.jpg" alt="Kos Kelapa"><span class="tag">Kos Putra</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=kelapa">Kos Kelapa</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Kelapa No. 5, Ternate Utara</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp650.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Cempaka Indah. -->
+<article class="prop" data-price="950000" data-fac="ac,wifi,kmdalam" data-location="ternate-tengah" data-type="putri">
+<div class="prop-img"><img src="../images/kos-melati.jpg" alt="Kos Cempaka Indah"><span class="tag">Kos Putri</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=cempaka-indah">Kos Cempaka Indah</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Cempaka Indah No. 1, Ternate Tengah</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp950.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Pandan. -->
+<article class="prop" data-price="730000" data-fac="ac,wifi,kmdalam" data-location="ternate-selatan" data-type="campur">
+<div class="prop-img"><img src="../images/kos-lestari.jpg" alt="Kos Pandan"><span class="tag">Kos Campur</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=pandan">Kos Pandan</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Pandan No. 6, Ternate Selatan</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp730.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Kenari. -->
+<article class="prop" data-price="690000" data-fac="ac,wifi,kmdalam" data-location="ternate-utara" data-type="putra">
+<div class="prop-img"><img src="../images/kos-anggrek.jpg" alt="Kos Kenari"><span class="tag">Kos Putra</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=kenari">Kos Kenari</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Kenari No. 14, Ternate Utara</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp690.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Soka. -->
+<article class="prop" data-price="880000" data-fac="ac,wifi,kmdalam" data-location="ternate-tengah" data-type="putri">
+<div class="prop-img"><img src="../images/kos-sakura.jpg" alt="Kos Soka"><span class="tag">Kos Putri</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=soka">Kos Soka</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Soka No. 10, Ternate Tengah</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp880.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Melur. -->
+<article class="prop" data-price="760000" data-fac="ac,wifi,kmdalam" data-location="ternate-selatan" data-type="campur">
+<div class="prop-img"><img src="../images/kos-dahlia.jpg" alt="Kos Melur"><span class="tag">Kos Campur</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=melur">Kos Melur</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Melur No. 8, Ternate Selatan</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp760.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kos Alamanda. -->
+<article class="prop" data-price="870000" data-fac="ac,wifi,kmdalam" data-location="ternate-utara" data-type="putri">
+<div class="prop-img"><img src="../images/kos-seruni.jpg" alt="Kos Alamanda"><span class="tag">Kos Putri</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=alamanda">Kos Alamanda</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Alamanda No. 2, Ternate Utara</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp870.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+<!-- Kartu properti Kontrakan Rajawali. -->
+<article class="prop" data-price="1600000" data-fac="ac,kmdalam,dapur" data-location="ternate-tengah" data-type="kontrakan">
+<div class="prop-img"><img src="../images/kontrakan-sari.jpg" alt="Kontrakan Rajawali"><span class="tag">Kontrakan</span><button class="fav" aria-label="Simpan ke favorit"><span class="ico i-heart" aria-hidden="true"></span></button><span class="state">Tersedia</span></div>
+<div class="prop-body"><div class="prop-top"><a class="prop-name stretch" href="detail-kos.html?kos=rajawali">Kontrakan Rajawali</a><span class="rating">★ 4.7</span></div><div class="prop-addr">Jl. Rajawali No. 9, Ternate Tengah</div><div class="prop-fac">AC • Wi-Fi • Kamar mandi dalam</div><div class="prop-foot" style="display:block"><span class="price">Rp1.600.000 <small>/bulan</small></span><div class="avail" style="margin-top:6px">2 kamar tersedia</div></div></div></article>
+
+</div>
+
+<!-- Navigasi pagination untuk berpindah halaman daftar properti. -->
+<nav class="pagination property-pagination" id="propertyPagination" aria-label="Halaman properti">
+
+<!-- Tombol menuju halaman sebelumnya. -->
+<a href="#page-prev" data-page="prev" aria-label="Halaman sebelumnya">‹</a>
+
+<!-- Tombol halaman pertama yang aktif secara default. -->
+<a href="#page-1" data-page="1" class="active" aria-current="page">1</a>
+
+<!-- Tombol menuju halaman kedua. -->
+<a href="#page-2" data-page="2">2</a>
+
+<!-- Tombol menuju halaman ketiga. -->
+<a href="#page-3" data-page="3">3</a>
+
+<!-- Tombol menuju halaman berikutnya. -->
+<a href="#page-next" data-page="next" aria-label="Halaman berikutnya">›</a>
+</nav>
+
+<!-- Menampilkan informasi jumlah properti dan halaman yang sedang dibuka. -->
+<p class="footer-note" id="propertyPageNote">Menampilkan 1–8 dari 24 properti • Halaman 1 dari 3</p>
+
+<!-- Bagian bantuan ketika pengguna belum menemukan properti yang sesuai. -->
+<section class="empty-card">
+<h3>Belum menemukan tempat yang sesuai?</h3>
+<p>Sesuaikan lokasi, harga, atau fasilitas untuk menemukan tempat yang cocok.</p>
+<a href="#">Hubungi tim KosMate →</a>
+</section>
+
+</main>
+
+<!-- Footer halaman yang berisi informasi hak cipta dan tautan bantuan. -->
+<footer class="footer">
+<span>© 2025 KosMate. Temukan tempat yang terasa seperti rumah.</span>
+<nav>
+<a href="#">Bantuan</a>
+<a href="#">Privasi</a>
+<a href="#">Ketentuan</a>
+</nav>
+</footer>
+
+</div>
+</div>
+
+<!-- Menghubungkan JavaScript utama untuk menjalankan fungsi aplikasi. -->
+<script src="../js/main.js"></script>
+
+<!-- Menghubungkan JavaScript tambahan untuk penyempurnaan interaksi halaman. -->
+<script src="../js/enhance.js"></script>
+
+<!-- Elemen untuk menampilkan pesan toast dan modal profil. -->
+<div class="toast" id="toast"></div>
+<div class="profile-modal-backdrop" id="profileModal">
+<div class="profile-modal">
+<div id="profileModalContent"></div>
+</div>
+</div>
+
+<!-- Menghubungkan kumpulan script tambahan untuk perbaikan tampilan,
+     filter properti, notifikasi real-time, animasi, dan pengelolaan profil. -->
+<script src="../js/fixes-v2.js"></script>
+<script src="../js/ui-repairs.js"></script>
+<script src="../js/cari-properti-native-filter.js"></script>
+<script src="../js/realtime-notifications.js"></script>
+<script src="../js/kosmate-motion.js"></script>
+<script src="../js/auth-profile-enhancements.js"></script>
+
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

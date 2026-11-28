@@ -1,0 +1,386 @@
+<!-- Menentukan dokumen menggunakan standar HTML5 dan bahasa Indonesia -->
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+    <!-- Mengatur karakter agar mendukung berbagai huruf dan simbol -->
+    <meta charset="UTF-8">
+
+    <!-- Mengatur tampilan halaman agar responsif pada berbagai ukuran layar -->
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <!-- Menentukan judul halaman yang ditampilkan pada tab browser -->
+    <title>Pesanan/Penyewa | KosMate</title>
+
+    <!-- Menghubungkan Google Fonts untuk menggunakan jenis huruf Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Menghubungkan stylesheet untuk ikon aplikasi -->
+    <link rel="stylesheet" href="../css/icons.css">
+
+    <!-- Menghubungkan stylesheet utama aplikasi KosMate -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- Menghubungkan stylesheet untuk penyempurnaan tampilan KosMate -->
+    <link rel="stylesheet" href="../css/kosmate-polish.css">
+
+    <!-- Menghubungkan stylesheet tambahan untuk autentikasi dan profil pengguna -->
+    <link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+
+<body>
+
+    <!-- Container utama yang membungkus seluruh tampilan aplikasi -->
+    <div class="app">
+
+        <!-- Sidebar sebagai navigasi utama untuk pemilik kos -->
+        <aside class="sidebar">
+
+            <!-- Logo dan nama aplikasi yang mengarah ke halaman dashboard pemilik -->
+            <a class="brand" href="dashboard-pemilik.html">
+                <span class="brand-mark">
+                    <span class="ico i-home lg"></span>
+                </span>
+                <span class="brand-name">KosMate</span>
+            </a>
+
+            <!-- Label untuk bagian menu navigasi utama -->
+            <div class="menu-label">Menu Utama</div>
+
+            <!-- Daftar menu navigasi yang tersedia untuk pemilik kos -->
+            <nav class="menu">
+
+                <!-- Menu untuk membuka halaman beranda pemilik -->
+                <a href="dashboard-pemilik.html" class="">
+                    <span class="ico i-home" aria-hidden="true"></span>
+                    <span>Beranda</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman pengelolaan properti kos -->
+                <a href="kelola-kos-pemilik.html" class="">
+                    <span class="ico i-building" aria-hidden="true"></span>
+                    <span>Kelola Kos</span>
+                </a>
+
+                <!-- Menu aktif yang menunjukkan halaman pesanan dan penyewa sedang dibuka -->
+                <a href="pesanan-penyewa.html" class="active">
+                    <span class="ico i-calendar" aria-hidden="true"></span>
+                    <span>Pesanan/Penyewa</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman laporan pemilik -->
+                <a href="laporan-pemilik.html" class="">
+                    <span class="ico i-chart" aria-hidden="true"></span>
+                    <span>Laporan</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman profil pemilik -->
+                <a href="profil-pemilik.html" class="">
+                    <span class="ico i-user" aria-hidden="true"></span>
+                    <span>Profil</span>
+                </a>
+            </nav>
+
+            <!-- Bagian bawah sidebar yang berisi bantuan dan tombol keluar -->
+            <div class="sidebar-bottom">
+
+                <!-- Informasi mengenai pusat bantuan KosMate -->
+                <div class="sidebar-help soft">
+                    <strong>Pusat bantuan</strong>
+                    Tim KosMate siap membantumu.
+                </div>
+
+                <!-- Tombol untuk keluar dan kembali ke halaman utama aplikasi -->
+                <a class="sidebar-logout" href="../index.html">
+                    <span class="ico i-logout"></span>
+                    <span>Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Bagian utama halaman yang berada di sebelah sidebar -->
+        <div class="main">
+
+            <!-- Header atas yang menampilkan judul halaman dan informasi pengguna -->
+            <header class="topbar">
+
+                <!-- Judul halaman yang sedang dibuka -->
+                <span class="topbar-title">Pesanan/Penyewa</span>
+
+                <!-- Bagian kanan header yang berisi notifikasi dan profil pengguna -->
+                <div class="topbar-right">
+
+                    <!-- Container untuk tombol notifikasi dan panel pemberitahuan -->
+                    <div class="notif-wrap">
+
+                        <!-- Tombol untuk membuka notifikasi -->
+                        <button class="bell has-dot" aria-label="Notifikasi" type="button">
+                            <span class="ico i-bell"></span>
+                        </button>
+
+                        <!-- Tempat menampilkan daftar notifikasi secara dinamis -->
+                        <div class="notif-panel" data-notif-panel></div>
+                    </div>
+
+                    <!-- Informasi akun pemilik yang mengarah ke halaman profil -->
+                    <a class="user-chip" href="profil-pemilik.html">
+
+                        <!-- Inisial nama pemilik yang digunakan sebagai avatar -->
+                        <span class="avatar">BS</span>
+
+                        <!-- Menampilkan nama dan peran pengguna -->
+                        <span class="user-meta">
+                            <b>Budi Santoso</b>
+                            <span>Pemilik Kos</span>
+                        </span>
+
+                        <!-- Ikon panah pada bagian profil pengguna -->
+                        <span class="ico i-chevron-down sm"></span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Konten utama halaman pesanan dan penyewa -->
+            <main class="content">
+
+                <!-- Breadcrumb untuk menunjukkan posisi halaman saat ini -->
+                <nav class="crumbs">
+
+                    <!-- Tautan untuk kembali ke halaman beranda -->
+                    <a href="dashboard-pemilik.html">Beranda</a>
+
+                    <!-- Pemisah antara halaman beranda dan halaman pesanan -->
+                    <span class="sep">/</span>
+
+                    <!-- Menunjukkan halaman yang sedang dibuka -->
+                    <span class="current">Pesanan/Penyewa</span>
+                </nav>
+
+                <!-- Judul utama halaman pesanan dan penyewa -->
+                <h1 class="page-title">Pesanan/Penyewa</h1>
+
+                <!-- Deskripsi singkat mengenai halaman pesanan dan penyewa -->
+                <p class="page-sub">Kelola informasi KosMate dengan mudah.</p>
+
+                <!-- Bagian statistik yang menampilkan ringkasan data pesanan -->
+                <div class="stats stats-4">
+
+                    <!-- Statistik untuk menampilkan jumlah seluruh pesanan -->
+                    <div class="stat">
+                        <small>Total Pesanan</small>
+                        <b>9</b>
+                    </div>
+
+                    <!-- Statistik untuk menampilkan jumlah pesanan yang menunggu konfirmasi -->
+                    <div class="stat">
+                        <small>Menunggu Konfirmasi</small>
+                        <b>3</b>
+                    </div>
+
+                    <!-- Statistik untuk menampilkan jumlah pesanan yang sedang aktif -->
+                    <div class="stat">
+                        <small>Aktif</small>
+                        <b>3</b>
+                    </div>
+
+                    <!-- Statistik untuk menampilkan jumlah pesanan yang telah selesai -->
+                    <div class="stat">
+                        <small>Selesai</small>
+                        <b>3</b>
+                    </div>
+                </div>
+
+                <!-- Bagian tab untuk menyaring daftar pesanan berdasarkan status -->
+                <div class="tabs" style="margin-top:18px">
+
+                    <!-- Tombol untuk menampilkan seluruh pesanan -->
+                    <button class="tab active" data-booking-filter="Semua">Semua</button>
+
+                    <!-- Tombol untuk menampilkan pesanan yang menunggu konfirmasi -->
+                    <button class="tab" data-booking-filter="Menunggu">Menunggu Konfirmasi</button>
+
+                    <!-- Tombol untuk menampilkan pesanan yang berstatus aktif -->
+                    <button class="tab" data-booking-filter="Aktif">Aktif</button>
+
+                    <!-- Tombol untuk menampilkan pesanan yang telah selesai -->
+                    <button class="tab" data-booking-filter="Selesai">Selesai</button>
+                </div>
+
+                <!-- Container untuk menampilkan daftar riwayat pesanan penyewa -->
+                <div class="history-card" id="bookingList">
+
+                    <!-- Data pesanan pertama dengan status menunggu konfirmasi -->
+                    <div class="history-row" data-status="Menunggu">
+
+                        <!-- Gambar properti kos yang dipesan oleh penyewa -->
+                        <img src="../images/kos-melati.jpg">
+
+                        <!-- Informasi nama penyewa, kamar, tanggal, dan harga sewa -->
+                        <div class="history-row-main">
+
+                            <!-- Nama penyewa yang melakukan pemesanan -->
+                            <b>Siti Aisyah</b>
+
+                            <!-- Informasi nama kos, nomor kamar, dan tanggal pemesanan -->
+                            <small>Kos Melati · Kamar 101 · 02 Nov 2026</small>
+
+                            <!-- Informasi harga sewa kamar per bulan -->
+                            <small>Rp750.000/bulan</small>
+                        </div>
+
+                        <!-- Label yang menunjukkan pesanan masih menunggu konfirmasi -->
+                        <span class="tag pending">Menunggu</span>
+
+                        <!-- Tombol untuk melihat detail pesanan penyewa -->
+                        <button class="btn btn-primary" data-booking-detail>Detail</button>
+                    </div>
+
+                    <!-- Data pesanan kedua dengan status aktif -->
+                    <div class="history-row" data-status="Aktif">
+
+                        <!-- Gambar properti kos yang dipesan oleh penyewa -->
+                        <img src="../images/kos-melati.jpg">
+
+                        <!-- Informasi nama penyewa, kamar, tanggal, dan harga sewa -->
+                        <div class="history-row-main">
+
+                            <!-- Nama penyewa -->
+                            <b>Pak Jamin</b>
+
+                            <!-- Informasi nama kos, nomor kamar, dan tanggal pemesanan -->
+                            <small>Kos Melati · Kamar 102 · 01 Nov 2026</small>
+
+                            <!-- Informasi harga sewa kamar per bulan -->
+                            <small>Rp850.000/bulan</small>
+                        </div>
+
+                        <!-- Label yang menunjukkan pesanan berstatus aktif -->
+                        <span class="tag">Aktif</span>
+
+                        <!-- Tombol untuk melihat detail pesanan penyewa -->
+                        <button class="btn btn-primary" data-booking-detail>Detail</button>
+                    </div>
+
+                    <!-- Data pesanan ketiga dengan status selesai -->
+                    <div class="history-row" data-status="Selesai">
+
+                        <!-- Gambar properti kos yang sebelumnya dipesan oleh penyewa -->
+                        <img src="../images/kos-melati.jpg">
+
+                        <!-- Informasi nama penyewa, kamar, tanggal, dan harga sewa -->
+                        <div class="history-row-main">
+
+                            <!-- Nama penyewa -->
+                            <b>Kim Seojin</b>
+
+                            <!-- Informasi nama kos, nomor kamar, dan tanggal pemesanan -->
+                            <small>Kos Melati · Kamar 103 · 28 Okt 2026</small>
+
+                            <!-- Informasi harga sewa kamar per bulan -->
+                            <small>Rp750.000/bulan</small>
+                        </div>
+
+                        <!-- Label yang menunjukkan pesanan telah selesai -->
+                        <span class="tag">Selesai</span>
+
+                        <!-- Tombol untuk melihat detail pesanan penyewa -->
+                        <button class="btn btn-primary" data-booking-detail>Detail</button>
+                    </div>
+                </div>
+
+                <!-- Bagian navigasi halaman untuk berpindah antarhalaman daftar pesanan -->
+                <div class="pager">
+
+                    <!-- Tombol untuk menuju halaman sebelumnya -->
+                    <button data-pager>‹ Sebelumnya</button>
+
+                    <!-- Tombol yang menunjukkan halaman pertama sedang aktif -->
+                    <button class="active">1</button>
+
+                    <!-- Tombol untuk menuju halaman kedua -->
+                    <button>2</button>
+
+                    <!-- Tombol untuk menuju halaman berikutnya -->
+                    <button data-pager>Berikutnya ›</button>
+                </div>
+            </main>
+
+            <!-- Footer halaman yang menampilkan hak cipta dan tautan tambahan -->
+            <footer class="footer">
+
+                <!-- Informasi hak cipta aplikasi KosMate -->
+                <span>© 2026 KosMate. Temukan hunian yang tepat.</span>
+
+                <!-- Navigasi tambahan pada bagian footer -->
+                <nav>
+
+                    <!-- Tautan menuju pusat bantuan -->
+                    <a href="#">Pusat bantuan</a>
+
+                    <!-- Tautan menuju kebijakan privasi -->
+                    <a href="#">Kebijakan privasi</a>
+                </nav>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Elemen untuk menampilkan pesan pemberitahuan sementara (toast) -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Background dan container modal untuk menampilkan informasi dalam bentuk pop-up -->
+    <div class="profile-modal-backdrop" id="profileModal">
+        <div class="profile-modal">
+
+            <!-- Tempat untuk menampilkan isi modal secara dinamis menggunakan JavaScript -->
+            <div id="profileModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Menghubungkan JavaScript utama untuk menjalankan fungsi aplikasi -->
+    <script src="../js/main.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk fitur tambahan dan penyempurnaan tampilan -->
+    <script src="../js/enhance.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk mengelola notifikasi secara real-time -->
+    <script src="../js/realtime-notifications.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk animasi dan efek gerakan pada KosMate -->
+    <script src="../js/kosmate-motion.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk fitur autentikasi dan pengelolaan profil -->
+    <script src="../js/auth-profile-enhancements.js"></script>
+
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

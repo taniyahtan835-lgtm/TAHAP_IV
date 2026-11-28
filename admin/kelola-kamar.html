@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+  <!-- Mengatur karakter agar mendukung berbagai simbol dan huruf -->
+  <meta charset="UTF-8">
+
+  <!-- Mengatur tampilan halaman agar responsif pada berbagai ukuran layar -->
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <!-- Judul halaman yang ditampilkan pada tab browser -->
+  <title>Kelola Kamar | KosMate</title>
+
+  <!-- Menghubungkan font Inter dari Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Menghubungkan file CSS untuk ikon -->
+  <link rel="stylesheet" href="../css/icons.css">
+
+  <!-- Menghubungkan stylesheet utama aplikasi -->
+  <link rel="stylesheet" href="../css/style.css">
+
+  <!-- Menghubungkan stylesheet untuk penyempurnaan tampilan KosMate -->
+  <link rel="stylesheet" href="../css/kosmate-polish.css">
+
+  <!-- Menghubungkan stylesheet tambahan untuk autentikasi dan profil -->
+  <link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+
+<body>
+<!-- Container utama untuk seluruh tampilan aplikasi -->
+<div class="app">
+
+  <!-- Sidebar sebagai navigasi utama halaman pemilik kos -->
+  <aside class="sidebar">
+
+    <!-- Logo dan nama aplikasi yang mengarah ke dashboard pemilik -->
+    <a class="brand" href="dashboard-pemilik.html">
+      <span class="brand-mark">
+        <span class="ico i-home lg"></span>
+      </span>
+      <span class="brand-name">KosMate</span>
+    </a>
+
+    <!-- Label untuk bagian menu navigasi -->
+    <div class="menu-label">Menu Utama</div>
+
+    <!-- Daftar menu navigasi pemilik kos -->
+    <nav class="menu">
+
+      <!-- Menu untuk membuka halaman beranda -->
+      <a href="dashboard-pemilik.html" class="">
+        <span class="ico i-home" aria-hidden="true"></span>
+        <span>Beranda</span>
+      </a>
+
+      <!-- Menu untuk mengelola data kos -->
+      <a href="kelola-kos-pemilik.html" class="">
+        <span class="ico i-building" aria-hidden="true"></span>
+        <span>Kelola Kos</span>
+      </a>
+
+      <!-- Menu untuk melihat pesanan dan data penyewa -->
+      <a href="pesanan-penyewa.html" class="">
+        <span class="ico i-calendar" aria-hidden="true"></span>
+        <span>Pesanan/Penyewa</span>
+      </a>
+
+      <!-- Menu untuk membuka halaman laporan -->
+      <a href="laporan-pemilik.html" class="">
+        <span class="ico i-chart" aria-hidden="true"></span>
+        <span>Laporan</span>
+      </a>
+
+      <!-- Menu untuk membuka halaman profil pemilik -->
+      <a href="profil-pemilik.html" class="">
+        <span class="ico i-user" aria-hidden="true"></span>
+        <span>Profil</span>
+      </a>
+    </nav>
+
+    <!-- Bagian bawah sidebar yang berisi bantuan dan tombol keluar -->
+    <div class="sidebar-bottom">
+
+      <!-- Informasi pusat bantuan untuk pengguna -->
+      <div class="sidebar-help soft">
+        <strong>Pusat bantuan</strong>
+        Tim KosMate siap membantumu.
+      </div>
+
+      <!-- Tombol untuk keluar dan kembali ke halaman utama -->
+      <a class="sidebar-logout" href="../index.html">
+        <span class="ico i-logout"></span>
+        <span>Keluar</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Bagian utama halaman yang berada di sebelah sidebar -->
+  <div class="main">
+
+    <!-- Header halaman yang menampilkan judul dan informasi pengguna -->
+    <header class="topbar">
+
+      <!-- Judul halaman saat ini -->
+      <span class="topbar-title">Kelola Kamar</span>
+
+      <!-- Bagian kanan header yang berisi notifikasi dan profil pengguna -->
+      <div class="topbar-right">
+
+        <!-- Container untuk tombol notifikasi dan panel pemberitahuan -->
+        <div class="notif-wrap">
+
+          <!-- Tombol untuk membuka notifikasi -->
+          <button class="bell has-dot" aria-label="Notifikasi" type="button">
+            <span class="ico i-bell"></span>
+          </button>
+
+          <!-- Tempat menampilkan daftar notifikasi secara dinamis -->
+          <div class="notif-panel" data-notif-panel></div>
+        </div>
+
+        <!-- Informasi akun pemilik kos yang mengarah ke halaman profil -->
+        <a class="user-chip" href="profil-pemilik.html">
+          <span class="avatar">BS</span>
+          <span class="user-meta">
+            <b>Budi Santoso</b>
+            <span>Pemilik Kos</span>
+          </span>
+          <span class="ico i-chevron-down sm"></span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Konten utama halaman kelola kamar -->
+    <main class="content">
+
+      <!-- Breadcrumb untuk menunjukkan posisi halaman saat ini -->
+      <nav class="crumbs">
+
+        <!-- Tautan untuk kembali ke halaman beranda -->
+        <a href="dashboard-pemilik.html">Beranda</a>
+
+        <!-- Pemisah antara halaman sebelumnya dan halaman saat ini -->
+        <span class="sep">/</span>
+
+        <!-- Menunjukkan halaman yang sedang dibuka -->
+        <span class="current">Kelola Kamar</span>
+      </nav>
+
+      <!-- Judul utama halaman -->
+      <h1 class="page-title">Kelola Kamar</h1>
+
+      <!-- Deskripsi singkat mengenai fungsi halaman -->
+      <p class="page-sub">Kelola informasi KosMate dengan mudah.</p>
+
+      <!-- Bagian judul daftar kamar dan tombol untuk menambahkan kamar -->
+      <div class="section-head">
+
+        <!-- Informasi nama kos dan jumlah kamar yang terdaftar -->
+        <div>
+          <h2>Kos Melati</h2>
+          <p class="page-sub">
+            10 kamar terdaftar. Perbarui harga, fasilitas, dan status kamar.
+          </p>
+        </div>
+
+        <!-- Tombol untuk menambahkan data kamar baru -->
+        <button class="btn btn-primary" data-add-room>
+          + Tambah Kamar
+        </button>
+      </div>
+
+      <!-- Container tabel untuk menampilkan data kamar -->
+      <div class="table-wrap">
+
+        <!-- Tabel informasi kamar milik pemilik kos -->
+        <table class="data-table">
+
+          <!-- Bagian kepala tabel yang berisi nama setiap kolom -->
+          <thead>
+            <tr>
+              <th>Kamar</th>
+              <th>Tipe</th>
+              <th>Harga/Bulan</th>
+              <th>Fasilitas</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+
+          <!-- Bagian isi tabel yang menampilkan data setiap kamar -->
+          <tbody>
+
+            <!-- Data kamar nomor 101 -->
+            <tr>
+              <td>101</td>
+              <td>Standar</td>
+              <td>Rp750.000</td>
+              <td>AC, Wi-Fi, KM dalam</td>
+              <td><span class="tag">Tersedia</span></td>
+
+              <!-- Tombol untuk mengedit data kamar nomor 101 -->
+              <td>
+                <button class="action-icon" data-room-edit="101">✎</button>
+              </td>
+            </tr>
+
+            <!-- Data kamar nomor 102 -->
+            <tr>
+              <td>102</td>
+              <td>Deluxe</td>
+              <td>Rp850.000</td>
+              <td>AC, TV, Wi-Fi</td>
+              <td><span class="tag pending">Terisi</span></td>
+
+              <!-- Tombol untuk mengedit data kamar nomor 102 -->
+              <td>
+                <button class="action-icon" data-room-edit="102">✎</button>
+              </td>
+            </tr>
+
+            <!-- Data kamar nomor 103 -->
+            <tr>
+              <td>103</td>
+              <td>Standar</td>
+              <td>Rp750.000</td>
+              <td>Kipas, Wi-Fi</td>
+              <td><span class="tag">Tersedia</span></td>
+
+              <!-- Tombol untuk mengedit data kamar nomor 103 -->
+              <td>
+                <button class="action-icon" data-room-edit="103">✎</button>
+              </td>
+            </tr>
+
+            <!-- Data kamar nomor 104 -->
+            <tr>
+              <td>104</td>
+              <td>Standar</td>
+              <td>Rp700.000</td>
+              <td>Kipas, Wi-Fi</td>
+              <td><span class="tag">Tersedia</span></td>
+
+              <!-- Tombol untuk mengedit data kamar nomor 104 -->
+              <td>
+                <button class="action-icon" data-room-edit="104">✎</button>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Footer halaman yang berisi informasi hak cipta dan tautan bantuan -->
+    <footer class="footer">
+
+      <!-- Informasi hak cipta aplikasi KosMate -->
+      <span>© 2026 KosMate. Temukan hunian yang tepat.</span>
+
+      <!-- Navigasi tambahan pada bagian footer -->
+      <nav>
+        <a href="#">Pusat bantuan</a>
+        <a href="#">Kebijakan privasi</a>
+      </nav>
+    </footer>
+  </div>
+</div>
+
+<!-- Elemen untuk menampilkan pesan pemberitahuan sementara (toast) -->
+<div class="toast" id="toast"></div>
+
+<!-- Background modal untuk menampilkan jendela pengelolaan profil atau kamar -->
+<div class="profile-modal-backdrop" id="profileModal">
+
+  <!-- Container utama isi modal -->
+  <div class="profile-modal">
+
+    <!-- Tempat menampilkan konten modal secara dinamis melalui JavaScript -->
+    <div id="profileModalContent"></div>
+  </div>
+</div>
+
+<!-- Menghubungkan file JavaScript utama untuk menjalankan fungsi aplikasi -->
+<script src="../js/main.js"></script>
+
+<!-- Menghubungkan JavaScript untuk fitur penyempurnaan tampilan dan interaksi -->
+<script src="../js/enhance.js"></script>
+
+<!-- Menghubungkan JavaScript untuk mengelola notifikasi secara real-time -->
+<script src="../js/realtime-notifications.js"></script>
+
+<!-- Menghubungkan JavaScript untuk mengelola data kamar dan properti -->
+<script src="../js/property-room-manager.js"></script>
+
+<!-- Menghubungkan JavaScript untuk efek animasi pada halaman -->
+<script src="../js/kosmate-motion.js"></script>
+
+<!-- Menghubungkan JavaScript untuk fitur autentikasi dan penyempurnaan profil -->
+<script src="../js/auth-profile-enhancements.js"></script>
+
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

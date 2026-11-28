@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+  <!-- Mengatur karakter dan tampilan halaman agar responsif di berbagai perangkat -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Judul halaman beranda aplikasi KosMate -->
+  <title>Beranda — KosMate</title>
+
+  <!-- Menghubungkan font Inter dari Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Menghubungkan file CSS untuk ikon dan tampilan aplikasi -->
+  <link rel="stylesheet" href="../css/icons.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/kosmate-polish.css">
+  <link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+
+<body class="">
+
+  <!-- Container utama aplikasi -->
+  <div class="app">
+
+    <!-- Sidebar sebagai menu navigasi utama pengguna -->
+    <aside class="sidebar">
+
+      <!-- Logo dan nama aplikasi yang mengarah ke halaman beranda -->
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">
+          <span class="ico i-home lg" aria-hidden="true"></span>
+        </span>
+        <span class="brand-name">KosMate</span>
+      </a>
+
+      <!-- Label untuk kategori menu utama -->
+      <div class="menu-label">Menu Utama</div>
+
+      <!-- Daftar menu navigasi pengguna -->
+      <nav class="menu" aria-label="Menu utama">
+
+        <!-- Menu beranda yang sedang aktif -->
+        <a href="dashboard.html" class="active" aria-current="page">
+          <span class="ico i-home " aria-hidden="true"></span>
+          <span>Beranda</span>
+        </a>
+
+        <!-- Menu untuk mencari dan melihat seluruh properti -->
+        <a href="semua-properti.html">
+          <span class="ico i-search " aria-hidden="true"></span>
+          <span>Cari Properti</span>
+        </a>
+
+        <!-- Menu untuk melihat properti yang disimpan sebagai favorit -->
+        <a href="favorit.html">
+          <span class="ico i-heart " aria-hidden="true"></span>
+          <span>Favorit</span>
+        </a>
+
+        <!-- Menu untuk melihat riwayat aktivitas pengguna -->
+        <a href="riwayat.html">
+          <span class="ico i-history " aria-hidden="true"></span>
+          <span>Riwayat</span>
+        </a>
+
+        <!-- Menu untuk mengelola informasi profil pengguna -->
+        <a href="profil.html">
+          <span class="ico i-user " aria-hidden="true"></span>
+          <span>Profil</span>
+        </a>
+      </nav>
+
+      <!-- Bagian bawah sidebar yang berisi tombol keluar -->
+      <div class="sidebar-bottom">
+
+        <!-- Tombol untuk keluar dari akun dan kembali ke halaman login -->
+        <a class="sidebar-logout" href="../index.html">
+          <span class="ico i-logout " aria-hidden="true"></span>
+          <span>Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Bagian utama halaman pengguna -->
+    <div class="main">
+
+      <!-- Header halaman yang menampilkan judul, notifikasi, dan profil pengguna -->
+      <header class="topbar">
+
+        <!-- Judul halaman yang sedang dibuka -->
+        <span class="topbar-title">Beranda</span>
+
+        <!-- Bagian kanan header untuk notifikasi dan informasi akun -->
+        <div class="topbar-right">
+
+          <!-- Container notifikasi pengguna -->
+          <div class="notif-wrap">
+
+            <!-- Tombol untuk membuka notifikasi -->
+            <button class="bell" aria-label="Notifikasi" type="button">
+              <span class="ico i-bell" aria-hidden="true"></span>
+            </button>
+
+            <!-- Tempat menampilkan daftar notifikasi secara dinamis -->
+            <div class="notif-panel" data-notif-panel></div>
+          </div>
+
+          <!-- Informasi akun pengguna yang sedang login -->
+          <div class="user-chip">
+
+            <!-- Avatar pengguna dengan inisial nama -->
+            <span class="avatar">AP</span>
+
+            <!-- Nama dan jenis akun pengguna -->
+            <span class="user-meta">
+              <b>Andi Pratama</b>
+              <span>Pencari Kos</span>
+            </span>
+
+            <!-- Ikon dropdown pada bagian profil pengguna -->
+            <span class="ico i-chevron-down sm" aria-hidden="true"></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Konten utama halaman beranda -->
+      <main class="content">
+
+        <!-- Sapaan kepada pengguna yang namanya dapat diisi secara dinamis -->
+        <h1 class="greeting">
+          Halo, <span data-greeting-name>Andi Pratama</span>! Selamat datang kembali 👋
+        </h1>
+
+        <!-- Deskripsi singkat mengenai fungsi aplikasi -->
+        <p class="greeting-sub">
+          Temukan hunian nyaman sesuai kebutuhan dan budget kamu.
+        </p>
+
+        <!-- Banner utama untuk memperkenalkan fitur pencarian properti -->
+        <section class="hero-banner" aria-label="Pencarian cepat">
+
+          <!-- Bagian teks informasi pada banner -->
+          <div class="hero-text">
+
+            <!-- Judul promosi pencarian hunian -->
+            <h2>Temukan hunian yang sesuai dengan kebutuhanmu</h2>
+
+            <!-- Deskripsi singkat mengenai pilihan hunian -->
+            <p>Pilihan kos yang nyaman, aman, dan di lokasi strategis dekatmu.</p>
+          </div>
+
+          <!-- Bagian gambar banner yang menampilkan ilustrasi rumah dengan taman -->
+          <div class="hero-photo" role="img" aria-label="Rumah dengan taman"></div>
+        </section>
+
+        <!-- Bagian ringkasan statistik properti pada aplikasi -->
+        <section class="stats" aria-label="Ringkasan">
+
+          <!-- Statistik jumlah seluruh properti yang tersedia -->
+          <div class="stat">
+            <span class="stat-icon">
+              <span class="ico i-building lg" aria-hidden="true"></span>
+            </span>
+            <div>
+              <small>Total properti</small>
+              <b>24</b>
+              <span>kos &amp; kontrakan</span>
+            </div>
+          </div>
+
+          <!-- Statistik jumlah kamar yang masih tersedia -->
+          <div class="stat">
+            <span class="stat-icon">
+              <span class="ico i-door lg" aria-hidden="true"></span>
+            </span>
+            <div>
+              <small>Kamar tersedia</small>
+              <b>18</b>
+              <span>kamar siap huni</span>
+            </div>
+          </div>
+
+          <!-- Statistik rata-rata harga sewa properti -->
+          <div class="stat">
+            <span class="stat-icon">
+              <span class="ico i-wallet lg" aria-hidden="true"></span>
+            </span>
+            <div>
+              <small>Rata-rata harga</small>
+              <b>Rp750.000</b>
+              <span>/bulan</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bagian judul dan deskripsi rekomendasi properti -->
+        <div class="section-head">
+          <h2>Rekomendasi untuk Anda</h2>
+          <p>Hunian pilihan yang mungkin cocok untukmu.</p>
+        </div>
+
+        <!-- Grid untuk menampilkan daftar rekomendasi properti -->
+        <div class="grid-3">
+
+          <!-- Kartu properti pertama yaitu Kos Melati -->
+          <article class="prop">
+
+            <!-- Gambar properti, kategori kos, dan tombol favorit -->
+            <div class="prop-img">
+              <img src="../images/kos-melati.jpg" alt="Kos Melati">
+              <span class="tag">Kos Putri</span>
+
+              <!-- Tombol untuk menyimpan Kos Melati ke daftar favorit -->
+              <button class="fav" aria-label="Simpan ke favorit">
+                <span class="ico i-heart " aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <!-- Informasi lengkap mengenai Kos Melati -->
+            <div class="prop-body">
+
+              <!-- Nama properti dan nilai rating -->
+              <div class="prop-top">
+                <a class="prop-name stretch" href="detail-kos.html?kos=melati">Kos Melati</a>
+                <span class="rating">
+                  <span class="ico i-star " aria-hidden="true"></span>4.8
+                </span>
+              </div>
+
+              <!-- Alamat lokasi Kos Melati -->
+              <div class="prop-addr">
+                <span class="ico i-pin " aria-hidden="true"></span>Jl. Cempaka No. 15, Tebet
+              </div>
+
+              <!-- Informasi fasilitas yang tersedia -->
+              <div class="prop-fac">WiFi • AC • Kamar mandi dalam</div>
+
+              <!-- Harga sewa dan jumlah kamar yang tersedia -->
+              <div class="prop-foot">
+                <span class="price">Rp750.000 <small>/bulan</small></span>
+                <span class="avail">3 kamar tersedia</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kartu properti kedua yaitu Kos Anggrek -->
+          <article class="prop">
+
+            <!-- Gambar properti, kategori kos, dan tombol favorit -->
+            <div class="prop-img">
+              <img src="../images/kos-anggrek.jpg" alt="Kos Anggrek">
+              <span class="tag">Kos Campur</span>
+
+              <!-- Tombol untuk menyimpan Kos Anggrek ke daftar favorit -->
+              <button class="fav" aria-label="Simpan ke favorit">
+                <span class="ico i-heart " aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <!-- Informasi lengkap mengenai Kos Anggrek -->
+            <div class="prop-body">
+
+              <!-- Nama properti dan nilai rating -->
+              <div class="prop-top">
+                <a class="prop-name stretch" href="detail-kos.html?kos=anggrek">Kos Anggrek</a>
+                <span class="rating">
+                  <span class="ico i-star " aria-hidden="true"></span>4.6
+                </span>
+              </div>
+
+              <!-- Alamat lokasi Kos Anggrek -->
+              <div class="prop-addr">
+                <span class="ico i-pin " aria-hidden="true"></span>Jl. Anggrek No. 8, Tebet
+              </div>
+
+              <!-- Informasi fasilitas yang tersedia -->
+              <div class="prop-fac">WiFi • AC • Parkir motor</div>
+
+              <!-- Harga sewa dan jumlah kamar yang tersedia -->
+              <div class="prop-foot">
+                <span class="price">Rp900.000 <small>/bulan</small></span>
+                <span class="avail">5 kamar tersedia</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Kartu properti ketiga yaitu Kontrakan Sari -->
+          <article class="prop">
+
+            <!-- Gambar properti, kategori kontrakan, dan tombol favorit -->
+            <div class="prop-img">
+              <img src="../images/kontrakan-sari.jpg" alt="Kontrakan Sari">
+              <span class="tag">Kontrakan</span>
+
+              <!-- Tombol untuk menyimpan Kontrakan Sari ke daftar favorit -->
+              <button class="fav" aria-label="Simpan ke favorit">
+                <span class="ico i-heart " aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <!-- Informasi lengkap mengenai Kontrakan Sari -->
+            <div class="prop-body">
+
+              <!-- Nama properti dan nilai rating -->
+              <div class="prop-top">
+                <a class="prop-name stretch" href="detail-kos.html?kos=sari">Kontrakan Sari</a>
+                <span class="rating">
+                  <span class="ico i-star " aria-hidden="true"></span>4.9
+                </span>
+              </div>
+
+              <!-- Alamat lokasi Kontrakan Sari -->
+              <div class="prop-addr">
+                <span class="ico i-pin " aria-hidden="true"></span>Jl. Mawar No. 12, Tebet
+              </div>
+
+              <!-- Informasi fasilitas yang tersedia -->
+              <div class="prop-fac">2 kamar • Dapur • Parkir mobil</div>
+
+              <!-- Harga sewa dan jumlah unit yang tersedia -->
+              <div class="prop-foot">
+                <span class="price">Rp1.500.000 <small>/bulan</small></span>
+                <span class="avail">1 unit tersedia</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </main>
+
+      <!-- Footer halaman yang berisi informasi hak cipta dan tautan bantuan -->
+      <footer class="footer">
+
+        <!-- Informasi hak cipta aplikasi KosMate -->
+        <span>© 2026 KosMate. Temukan hunian yang tepat.</span>
+
+        <!-- Navigasi tambahan pada bagian footer -->
+        <nav>
+          <a href="#">Pusat bantuan</a>
+          <a href="#">Kebijakan privasi</a>
+        </nav>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Menghubungkan JavaScript utama aplikasi -->
+  <script src="../js/main.js"></script>
+
+  <!-- Script untuk meningkatkan fitur dan interaksi antarmuka -->
+  <script src="../js/enhance.js"></script>
+
+  <!-- Elemen untuk menampilkan pesan toast atau notifikasi singkat -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Background modal untuk menampilkan jendela profil -->
+  <div class="profile-modal-backdrop" id="profileModal">
+
+    <!-- Container utama isi modal profil -->
+    <div class="profile-modal">
+
+      <!-- Tempat menampilkan konten modal secara dinamis -->
+      <div id="profileModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Script untuk menangani notifikasi secara real-time -->
+  <script src="../js/realtime-notifications.js"></script>
+
+  <!-- Script untuk memberikan animasi pada elemen aplikasi -->
+  <script src="../js/kosmate-motion.js"></script>
+
+  <!-- Script untuk meningkatkan fitur profil dan autentikasi -->
+  <script src="../js/auth-profile-enhancements.js"></script>
+
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

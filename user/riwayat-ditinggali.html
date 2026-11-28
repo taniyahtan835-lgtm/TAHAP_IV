@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+    <!-- Mengatur encoding karakter agar mendukung berbagai karakter dan simbol. -->
+    <meta charset="UTF-8">
+
+    <!-- Mengatur tampilan halaman agar responsif pada berbagai ukuran layar. -->
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <!-- Menentukan judul halaman yang ditampilkan pada tab browser. -->
+    <title>Riwayat Kos yang Pernah Ditempati | KosMate</title>
+
+    <!-- Menghubungkan browser ke Google Fonts untuk memuat font Inter. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Memanggil stylesheet untuk ikon yang digunakan pada halaman. -->
+    <link rel="stylesheet" href="../css/icons.css">
+
+    <!-- Memanggil stylesheet utama untuk mengatur tampilan aplikasi. -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- Memanggil stylesheet tambahan untuk penyempurnaan tampilan KosMate. -->
+    <link rel="stylesheet" href="../css/kosmate-polish.css">
+
+    <!-- Memanggil stylesheet untuk peningkatan tampilan autentikasi dan profil. -->
+    <link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+
+<body>
+    <!-- Container utama yang membungkus seluruh tampilan aplikasi. -->
+    <div class="app">
+
+        <!-- Sidebar yang berisi logo, menu navigasi, bantuan, dan tombol keluar. -->
+        <aside class="sidebar">
+
+            <!-- Logo KosMate yang dapat diklik untuk kembali ke halaman beranda. -->
+            <a class="brand" href="dashboard.html">
+                <span class="brand-mark">
+                    <!-- Ikon rumah yang digunakan sebagai simbol logo aplikasi. -->
+                    <span class="ico i-home lg"></span>
+                </span>
+                <span class="brand-name">KosMate</span>
+            </a>
+
+            <!-- Judul bagian menu navigasi utama. -->
+            <div class="menu-label">Menu Utama</div>
+
+            <!-- Daftar menu navigasi untuk pengguna pencari kos. -->
+            <nav class="menu">
+
+                <!-- Menu untuk membuka halaman beranda. -->
+                <a href="dashboard.html" class="">
+                    <span class="ico i-home" aria-hidden="true"></span>
+                    <span>Beranda</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman pencarian properti. -->
+                <a href="semua-properti.html" class="">
+                    <span class="ico i-search" aria-hidden="true"></span>
+                    <span>Cari Properti</span>
+                </a>
+
+                <!-- Menu untuk membuka daftar properti favorit pengguna. -->
+                <a href="favorit.html" class="">
+                    <span class="ico i-heart" aria-hidden="true"></span>
+                    <span>Favorit</span>
+                </a>
+
+                <!-- Menu riwayat yang ditandai aktif karena pengguna berada di halaman riwayat. -->
+                <a href="riwayat.html" class="active">
+                    <span class="ico i-history" aria-hidden="true"></span>
+                    <span>Riwayat</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman profil pengguna. -->
+                <a href="profil.html" class="">
+                    <span class="ico i-user" aria-hidden="true"></span>
+                    <span>Profil</span>
+                </a>
+            </nav>
+
+            <!-- Bagian bawah sidebar yang berisi informasi bantuan dan tombol keluar. -->
+            <div class="sidebar-bottom">
+
+                <!-- Informasi bahwa tim KosMate siap membantu pengguna mencari kos. -->
+                <div class="sidebar-help soft">
+                    <strong>Butuh bantuan mencari?</strong>
+                    Tim KosMate siap membantumu.
+                </div>
+
+                <!-- Tombol untuk keluar dan kembali ke halaman awal aplikasi. -->
+                <a class="sidebar-logout" href="../index.html">
+                    <span class="ico i-logout"></span>
+                    <span>Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Bagian utama yang menampung header, konten, dan footer halaman. -->
+        <div class="main">
+
+            <!-- Header halaman yang menampilkan judul dan informasi akun pengguna. -->
+            <header class="topbar">
+
+                <!-- Judul halaman riwayat kos yang pernah ditempati. -->
+                <span class="topbar-title">Riwayat Kos yang Pernah Ditempati</span>
+
+                <!-- Bagian kanan header untuk notifikasi dan informasi pengguna. -->
+                <div class="topbar-right">
+
+                    <!-- Container untuk tombol dan panel notifikasi. -->
+                    <div class="notif-wrap">
+
+                        <!-- Tombol untuk membuka atau melihat notifikasi pengguna. -->
+                        <button class="bell has-dot" aria-label="Notifikasi" type="button">
+                            <span class="ico i-bell"></span>
+                        </button>
+
+                        <!-- Panel untuk menampilkan daftar notifikasi secara dinamis. -->
+                        <div class="notif-panel" data-notif-panel></div>
+                    </div>
+
+                    <!-- Informasi akun pengguna yang dapat diklik untuk membuka halaman profil. -->
+                    <a class="user-chip" href="profil.html">
+
+                        <!-- Avatar pengguna yang menampilkan inisial nama. -->
+                        <span class="avatar">AP</span>
+
+                        <!-- Informasi nama dan jenis akun pengguna. -->
+                        <span class="user-meta">
+                            <b>Andi Pratama</b>
+                            <span>Pencari Kos</span>
+                        </span>
+
+                        <!-- Ikon panah yang menunjukkan adanya informasi akun tambahan. -->
+                        <span class="ico i-chevron-down sm"></span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Area konten utama yang menampilkan riwayat properti yang pernah ditempati. -->
+            <main class="content">
+
+                <!-- Navigasi breadcrumb untuk menunjukkan posisi halaman saat ini. -->
+                <nav class="crumbs">
+
+                    <!-- Tautan untuk kembali ke halaman beranda. -->
+                    <a href="dashboard.html">Beranda</a>
+
+                    <!-- Pemisah antara halaman beranda dan halaman saat ini. -->
+                    <span class="sep">/</span>
+
+                    <!-- Nama halaman yang sedang dibuka. -->
+                    <span class="current">Riwayat Kos yang Pernah Ditempati</span>
+                </nav>
+
+                <!-- Bagian judul halaman dan tombol untuk kembali ke halaman riwayat. -->
+                <div class="full-history-title">
+                    <div>
+
+                        <!-- Judul utama halaman riwayat kos yang pernah ditempati. -->
+                        <h2>Riwayat Kos yang Pernah Ditempati</h2>
+
+                        <!-- Deskripsi singkat mengenai informasi yang ditampilkan pada halaman. -->
+                        <p class="page-sub">Riwayat masa tinggal dan informasi properti sebelumnya.</p>
+                    </div>
+
+                    <!-- Tombol untuk kembali ke halaman riwayat sebelumnya. -->
+                    <a class="btn btn-light" href="riwayat.html">Kembali ke Riwayat</a>
+                </div>
+
+                <!-- Bagian filter untuk mencari riwayat berdasarkan nama kos, alamat, atau tahun. -->
+                <div class="history-filter">
+
+                    <!-- Input pencarian untuk memfilter daftar riwayat secara langsung. -->
+                    <input placeholder="Cari nama kos atau alamat" data-live-search>
+
+                    <!-- Pilihan untuk memfilter riwayat berdasarkan periode waktu. -->
+                    <select>
+                        <option>Semua waktu</option>
+                        <option>2025</option>
+                        <option>2024</option>
+                    </select>
+                </div>
+
+                <!-- Container utama yang menampung daftar properti yang pernah ditempati. -->
+                <section class="history-card" data-search-list>
+
+                    <!-- Baris riwayat pertama yang menampilkan informasi Kos Harmoni. -->
+                    <div class="history-row">
+
+                        <!-- Gambar properti yang ditampilkan untuk Kos Harmoni. -->
+                        <img src="../images/kos-lestari.jpg" alt="Kos Harmoni">
+
+                        <!-- Informasi nama, alamat, dan masa tinggal Kos Harmoni. -->
+                        <div class="history-row-main">
+                            <b>Kos Harmoni</b>
+                            <small>Jl. Melati No. 5, Ternate</small>
+                            <small>Masa tinggal: Jan 2024 – Mar 2025</small>
+                        </div>
+
+                        <!-- Status yang menunjukkan bahwa masa tinggal di kos telah selesai. -->
+                        <span class="tag">Selesai</span>
+
+                        <!-- Tombol untuk membuka informasi properti Kos Harmoni. -->
+                        <a class="btn btn-light" href="detail-kos.html">Lihat Properti</a>
+                    </div>
+
+                    <!-- Baris riwayat kedua yang menampilkan informasi Kos Cendana. -->
+                    <div class="history-row">
+
+                        <!-- Gambar properti yang ditampilkan untuk Kos Cendana. -->
+                        <img src="../images/kos-mawar.jpg" alt="Kos Cendana">
+
+                        <!-- Informasi nama, alamat, dan masa tinggal Kos Cendana. -->
+                        <div class="history-row-main">
+                            <b>Kos Cendana</b>
+                            <small>Jl. Cendana No. 5, Ternate</small>
+                            <small>Masa tinggal: Agu 2023 – Des 2023</small>
+                        </div>
+
+                        <!-- Status yang menunjukkan bahwa masa tinggal di kos telah selesai. -->
+                        <span class="tag">Selesai</span>
+
+                        <!-- Tombol untuk membuka informasi properti Kos Cendana. -->
+                        <a class="btn btn-light" href="detail-kos.html">Lihat Properti</a>
+                    </div>
+
+                    <!-- Navigasi halaman untuk berpindah antarhalaman daftar riwayat. -->
+                    <div class="pager">
+
+                        <!-- Tombol untuk menuju halaman sebelumnya. -->
+                        <button>‹</button>
+
+                        <!-- Nomor halaman yang sedang aktif. -->
+                        <button class="active">1</button>
+
+                        <!-- Tombol untuk menuju halaman berikutnya. -->
+                        <button>›</button>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Footer halaman yang menampilkan hak cipta dan tautan informasi. -->
+            <footer class="footer">
+
+                <!-- Informasi hak cipta aplikasi KosMate. -->
+                <span>© 2026 KosMate. Temukan hunian yang tepat.</span>
+
+                <!-- Navigasi menuju halaman pusat bantuan dan kebijakan privasi. -->
+                <nav>
+                    <a href="#">Pusat bantuan</a>
+                    <a href="#">Kebijakan privasi</a>
+                </nav>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Elemen untuk menampilkan pesan singkat atau notifikasi sementara (toast). -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Background atau lapisan belakang untuk jendela modal profil. -->
+    <div class="profile-modal-backdrop" id="profileModal">
+
+        <!-- Container utama untuk menampilkan isi modal profil. -->
+        <div class="profile-modal">
+
+            <!-- Area tempat konten modal profil dimuat secara dinamis. -->
+            <div id="profileModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Memanggil file JavaScript utama untuk menjalankan fungsi aplikasi. -->
+    <script src="../js/main.js"></script>
+
+    <!-- Memanggil JavaScript tambahan untuk meningkatkan interaksi antarmuka. -->
+    <script src="../js/enhance.js"></script>
+
+    <!-- Memanggil JavaScript untuk mengelola notifikasi secara real-time. -->
+    <script src="../js/realtime-notifications.js"></script>
+
+    <!-- Memanggil JavaScript untuk menjalankan animasi pada halaman KosMate. -->
+    <script src="../js/kosmate-motion.js"></script>
+
+    <!-- Memanggil JavaScript untuk menangani fitur tambahan autentikasi dan profil pengguna. -->
+    <script src="../js/auth-profile-enhancements.js"></script>
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

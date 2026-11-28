@@ -1,0 +1,131 @@
+/* Mengatur tampilan grafik laporan dengan gaya gelombang */
+.owner-report-chart.wave-chart,.admin-chart.wave-chart,.admin-report-chart.wave-chart{
+  /* Mengatur grafik agar tampil sebagai elemen blok */
+  display:block!important;
+
+  /* Menjadikan elemen sebagai acuan posisi */
+  position:relative;
+
+  /* Mengatur tinggi grafik secara otomatis */
+  height:auto!important;
+
+  /* Menentukan tinggi minimum grafik */
+  min-height:240px!important;
+
+  /* Membuat lebar grafik memenuhi area */
+  width:100%!important;
+
+  /* Mengatur agar elemen tidak memotong isi yang keluar */
+  overflow:visible!important;
+
+  /* Mengatur jarak bagian dalam grafik */
+  padding:12px 4px 4px!important;
+
+  /* Menghilangkan garis bawah */
+  border-bottom:0!important;
+
+  /* Menghilangkan warna latar belakang */
+  background:none!important
+}
+
+/* Mengatur ukuran dan tampilan SVG pada grafik gelombang */
+.wave-chart .wave-svg{
+  width:100%;
+  height:auto;
+  display:block;
+  overflow:visible
+}
+
+/* Mengatur posisi dan jarak legenda grafik */
+.wave-legend{
+  display:flex;
+  justify-content:flex-end;
+  gap:17px;
+  margin:0 12px 4px;
+  flex-wrap:wrap
+}
+
+/* Mengatur tampilan teks pada setiap item legenda */
+.wave-legend-item{
+  font-size:12px;
+  color:#61718b;
+  display:inline-flex;
+  align-items:center;
+  gap:6px
+}
+
+/* Membuat indikator warna berbentuk lingkaran pada legenda */
+.wave-legend-item i{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  display:inline-block
+}
+
+/* Memberikan animasi garis grafik agar terlihat seperti sedang digambar */
+.wave-chart .wave-path{
+  stroke-dasharray:1600;
+  stroke-dashoffset:1600;
+  animation:waveDraw 1.1s ease-out forwards;
+  animation-delay:var(--delay)
+}
+
+/* Memberikan transisi perubahan ukuran titik grafik */
+.wave-chart .wave-point{
+  transition:r .15s ease
+}
+
+/* Memperbesar titik grafik ketika kursor diarahkan ke titik tersebut */
+.wave-chart .wave-point:hover{
+  r:8
+}
+
+/* Mendefinisikan animasi menggambar garis grafik */
+@keyframes waveDraw{
+  to{
+    stroke-dashoffset:0
+  }
+}
+
+/* Mengatur tampilan pesan kesalahan pada halaman autentikasi */
+.auth-error{
+  color:#c42a4c;
+  font-size:12px;
+  line-height:1.45;
+  margin:6px 0 0;
+  display:none
+}
+
+/* Menampilkan pesan kesalahan ketika memiliki class visible */
+.auth-error.visible{
+  display:block
+}
+
+/* Memberikan tanda visual pada input yang tidak valid */
+.input.auth-invalid{
+  border-color:#d83a5c!important;
+  outline:1px solid #d83a5c;
+  background:#fff9fa
+}
+
+/* Menonaktifkan animasi bagi pengguna yang memilih pengurangan gerakan */
+@media(prefers-reduced-motion:reduce){
+  .wave-chart .wave-path{
+    animation:none;
+    stroke-dashoffset:0
+  }
+}
+
+/* Menyesuaikan tampilan grafik pada layar dengan lebar maksimal 650px */
+@media(max-width:650px){
+
+  /* Mengurangi tinggi minimum grafik pada perangkat berukuran kecil */
+  .owner-report-chart.wave-chart,.admin-chart.wave-chart,.admin-report-chart.wave-chart{
+    min-height:160px!important
+  }
+
+  /* Mengatur lebar minimum SVG agar menyesuaikan layar */
+  .wave-chart .wave-svg{
+    min-width:0
+  }
+}

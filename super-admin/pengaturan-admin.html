@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+  <!-- Mengatur karakter dan tampilan halaman agar responsif -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <!-- Judul halaman pengaturan Super Admin -->
+  <title>Pengaturan Super Admin | KosMate</title>
+
+  <!-- Menghubungkan font Inter dari Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Menghubungkan file CSS untuk tampilan dan ikon aplikasi -->
+  <link rel="stylesheet" href="../css/icons.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/kosmate-polish.css">
+  <link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+
+<body>
+
+  <!-- Container utama aplikasi -->
+  <div class="app">
+
+    <!-- Sidebar sebagai menu navigasi administrator -->
+    <aside class="sidebar">
+
+      <!-- Logo dan nama aplikasi yang mengarah ke dashboard admin -->
+      <a class="brand" href="dashboard-admin.html">
+        <span class="brand-mark">
+          <span class="ico i-home lg"></span>
+        </span>
+        <span class="brand-name">KosMate</span>
+      </a>
+
+      <!-- Label kategori menu administrator -->
+      <div class="menu-label">ADMINISTRATOR</div>
+
+      <!-- Daftar menu navigasi Super Admin -->
+      <nav class="menu">
+
+        <!-- Menu untuk membuka dashboard administrator -->
+        <a href="dashboard-admin.html" class="">
+          <span class="ico">⌂</span>
+          <span>Dashboard</span>
+        </a>
+
+        <!-- Menu untuk mengelola data kos -->
+        <a href="kelola-kos-admin.html" class="">
+          <span class="ico">⌂</span>
+          <span>Kelola Kos</span>
+        </a>
+
+        <!-- Menu untuk mengelola data pengguna -->
+        <a href="kelola-pengguna-admin.html" class="">
+          <span class="ico">♙</span>
+          <span>Kelola Pengguna</span>
+        </a>
+
+        <!-- Menu untuk melihat dan mengelola transaksi -->
+        <a href="transaksi-admin.html" class="">
+          <span class="ico">▤</span>
+          <span>Transaksi</span>
+        </a>
+
+        <!-- Menu untuk membuka halaman laporan -->
+        <a href="laporan-admin.html" class="">
+          <span class="ico">▥</span>
+          <span>Laporan</span>
+        </a>
+
+        <!-- Menu pengaturan yang sedang aktif -->
+        <a href="pengaturan-admin.html" class="active">
+          <span class="ico">⚙</span>
+          <span>Pengaturan</span>
+        </a>
+      </nav>
+
+      <!-- Bagian bawah sidebar yang berisi bantuan dan tombol keluar -->
+      <div class="sidebar-bottom">
+
+
+        <!-- Tombol untuk keluar dan kembali ke halaman login pengguna -->
+        <a class="sidebar-logout" href="../index.html">
+          <span class="ico i-logout"></span>
+          <span>Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Bagian utama halaman administrator -->
+    <div class="main">
+
+      <!-- Header halaman yang menampilkan judul dan informasi akun -->
+      <header class="topbar">
+
+        <!-- Judul halaman pada bagian header -->
+        <span class="topbar-title">Pengaturan Super Admin</span>
+
+        <!-- Bagian kanan header untuk notifikasi dan profil administrator -->
+        <div class="topbar-right">
+
+          <!-- Container notifikasi administrator -->
+          <div class="notif-wrap">
+
+            <!-- Tombol untuk membuka notifikasi -->
+            <button class="bell has-dot" aria-label="Notifikasi" type="button">
+              <span class="ico i-bell"></span>
+            </button>
+
+            <!-- Tempat menampilkan daftar notifikasi -->
+            <div class="notif-panel" data-notif-panel></div>
+          </div>
+
+          <!-- Informasi akun Super Admin yang mengarah ke halaman pengaturan -->
+          <a class="user-chip" href="pengaturan-admin.html">
+
+            <!-- Avatar dengan inisial Super Admin -->
+            <span class="avatar">SA</span>
+
+            <!-- Nama dan jabatan administrator -->
+            <span class="user-meta">
+              <b>Super Admin</b>
+              <span>Administrator</span>
+            </span>
+
+            <!-- Ikon dropdown pada profil administrator -->
+            <span class="ico i-chevron-down sm"></span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Konten utama halaman pengaturan -->
+      <main class="content">
+
+        <!-- Navigasi breadcrumb untuk menunjukkan posisi halaman -->
+        <nav class="crumbs">
+
+          <!-- Link untuk kembali ke dashboard -->
+          <a href="dashboard-admin.html">Dashboard</a>
+
+          <!-- Pemisah breadcrumb -->
+          <span class="sep">/</span>
+
+          <!-- Nama halaman yang sedang dibuka -->
+          <span class="current">Pengaturan Super Admin</span>
+        </nav>
+
+        <!-- Judul utama halaman -->
+        <h1 class="page-title">Pengaturan Super Admin</h1>
+
+        <!-- Deskripsi singkat halaman pengaturan -->
+        <p class="page-sub">Pantau dan kelola aktivitas platform KosMate.</p>
+
+        <!-- Panel utama yang menampung seluruh pengaturan administrator -->
+        <section class="admin-panel">
+
+          <!-- Grid untuk membagi navigasi dan konten pengaturan -->
+          <div class="admin-settings-grid">
+
+            <!-- Navigasi tab pengaturan administrator -->
+            <nav class="admin-settings-nav">
+
+              <!-- Tab untuk mengatur profil administrator -->
+              <button class="active" data-setting-tab="profile">Profil Admin</button>
+
+              <!-- Tab untuk mengatur konfigurasi sistem -->
+              <button data-setting-tab="system">Pengaturan Sistem</button>
+
+              <!-- Tab untuk mengatur notifikasi -->
+              <button data-setting-tab="notifications">Notifikasi</button>
+
+              <!-- Tab untuk mengatur keamanan akun -->
+              <button data-setting-tab="security">Keamanan</button>
+            </nav>
+
+            <!-- Container untuk menampilkan konten berdasarkan tab yang dipilih -->
+            <div id="settingContent">
+
+              <!-- Bagian judul pengaturan profil administrator -->
+              <div class="admin-panel-head">
+                <div>
+                  <h2>Profil Administrator</h2>
+                  <p>Kelola informasi akun Super Admin.</p>
+                </div>
+              </div>
+
+              <!-- Formulir untuk menampilkan dan mengubah informasi profil admin -->
+              <div class="admin-form-grid">
+
+                <!-- Input untuk nama lengkap administrator -->
+                <div class="admin-field">
+                  <label>Nama Lengkap</label>
+                  <input value="Super Admin">
+                </div>
+
+                <!-- Input untuk alamat email administrator -->
+                <div class="admin-field">
+                  <label>Email</label>
+                  <input type="email" value="admin@kosmate.id">
+                </div>
+
+                <!-- Input untuk nomor telepon administrator -->
+                <div class="admin-field">
+                  <label>Nomor Telepon</label>
+                  <input value="0812 0000 0000">
+                </div>
+
+                <!-- Input untuk username administrator -->
+                <div class="admin-field">
+                  <label>Username</label>
+                  <input value="admin">
+                </div>
+              </div>
+
+              <!-- Bagian tombol untuk menyimpan perubahan profil -->
+              <div class="admin-form-actions">
+                <button class="admin-btn admin-btn-primary" data-save-settings>
+                  Simpan Perubahan
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer halaman yang berisi hak cipta dan tautan informasi -->
+      <footer class="footer">
+
+        <!-- Informasi hak cipta aplikasi KosMate -->
+        <span>© 2026 KosMate</span>
+
+        <!-- Navigasi tambahan pada bagian footer -->
+        <nav>
+          <a href="#">Pusat bantuan</a>
+          <a href="#">Kebijakan privasi</a>
+        </nav>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Elemen untuk menampilkan pesan toast atau notifikasi singkat -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Background modal untuk menampilkan jendela pengaturan profil -->
+  <div class="profile-modal-backdrop" id="profileModal">
+
+    <!-- Container utama isi modal profil -->
+    <div class="profile-modal">
+
+      <!-- Tempat menampilkan konten modal secara dinamis -->
+      <div id="profileModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Menghubungkan JavaScript utama aplikasi -->
+  <script src="../js/main.js"></script>
+
+  <!-- Script untuk meningkatkan dan menangani fitur antarmuka -->
+  <script src="../js/enhance.js"></script>
+
+  <!-- Script untuk menangani perbaikan fitur administrator -->
+  <script src="../js/admin-fixes.js"></script>
+
+  <!-- Script tambahan untuk perbaikan tampilan dan fungsi -->
+  <script src="../js/fixes-v2.js"></script>
+
+  <!-- Script untuk menangani notifikasi secara real-time -->
+  <script src="../js/realtime-notifications.js"></script>
+
+  <!-- Script untuk memberikan animasi pada elemen aplikasi -->
+  <script src="../js/kosmate-motion.js"></script>
+
+  <!-- Script untuk meningkatkan fitur profil dan autentikasi -->
+  <script src="../js/auth-profile-enhancements.js"></script>
+
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+
+/* KosMate - penyamaan tampilan seluruh halaman pemilik */
+body.owner-polished{background:#f2f7fd;color:#30445b;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+.owner-polished .side{width:230px;background:#f3a1b2;border-right:1px solid #f1b8c5;padding:20px 14px}
+.owner-polished .side .brand{color:#fff;font-size:23px;font-weight:800;margin:1px 8px 26px}
+.owner-polished .side nav{gap:7px}
+.owner-polished .side nav a{color:#fff;padding:11px 12px;border-radius:11px;font-size:13px;font-weight:600;transition:.2s}
+.owner-polished .side nav a:hover{background:rgba(255,255,255,.2);color:#fff;transform:translateX(2px)}
+.owner-polished .side nav a.on{background:#f25f78;color:#fff;box-shadow:0 5px 14px #d94c6b26}
+.owner-polished .side-foot{border-color:#ffffff65;color:#fff}
+.owner-polished .side-foot .btn.out{background:#fff0f3;color:#e34e6a;font-weight:700}
+.owner-polished .main{padding:27px clamp(18px,2.5vw,34px);min-height:100vh}
+.owner-polished .ptitle{font-size:25px;font-weight:800;color:#30445b;margin:0 0 22px;letter-spacing:-.45px}
+.owner-polished .main>h2,.owner-polished .main>h3{font-size:17px;color:#30445b;margin:23px 0 13px}
+.owner-polished .main>p.muted{font-size:12px;margin-top:-12px;margin-bottom:18px}
+.owner-polished .card{border:1px solid #dce8f5;border-radius:16px;background:#fff;box-shadow:0 5px 18px #4367960c;padding:21px;margin-bottom:15px}
+.owner-polished .grid{gap:14px}
+.owner-polished .stat{min-height:105px;display:flex;flex-direction:column;justify-content:center;gap:7px;border-radius:15px}
+.owner-polished .stat b{font-size:25px;color:#30445b}
+.owner-polished .stat span{font-size:11px;color:#8191a6}
+.owner-polished .tw{border:1px solid #dce8f5;border-radius:15px;overflow-x:auto;background:#fff;box-shadow:0 5px 18px #4367960c}
+.owner-polished table{min-width:650px;background:#fff;font-size:12px}
+.owner-polished th{padding:14px 15px;background:#f6f9fe;color:#8191a6;font-size:10px;letter-spacing:.04em}
+.owner-polished td{padding:14px 15px;border-bottom:1px solid #edf2f8;color:#40536b;font-size:12px}
+.owner-polished tbody tr:last-child td{border-bottom:0}
+.owner-polished tbody tr:hover td{background:#fbfdff}
+.owner-polished .badge{font-size:10px;padding:6px 10px;background:#edf5ff;color:#5489c2}
+.owner-polished .btn, .owner-polished button{border-radius:9px;font-size:11px;font-weight:700}
+.owner-polished .btn.ghost{background:#fff;color:#50647e;border:1px solid #dce8f5}
+.owner-polished .btn.blue{background:#5b9bd5}
+.owner-polished .btn.danger{background:#fff0f0;color:#d65c65;border:1px solid #ffd9dc}
+.owner-polished .alert{border-radius:11px}
+.owner-polished .owner-page-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin:-8px 0 21px}
+.owner-polished .owner-page-intro p{color:#8191a6;font-size:12px;margin:0;line-height:1.6}
+.owner-polished .owner-page-intro .hint{padding:10px 13px;background:#fff;border:1px solid #dce8f5;border-radius:11px;color:#8191a6;font-size:11px}
+.owner-polished .owner-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 22px}
+.owner-polished .owner-stat{background:#fff;border:1px solid #dce8f5;border-radius:14px;padding:15px 17px;box-shadow:0 5px 18px #4367960c}
+.owner-polished .owner-stat strong{display:block;font-size:22px;color:#30445b}
+.owner-polished .owner-stat span{display:block;color:#8191a6;font-size:11px;margin-top:5px}
+.owner-polished .owner-panel{background:#fff;border:1px solid #dce8f5;border-radius:16px;box-shadow:0 5px 18px #4367960c;overflow:hidden;margin-bottom:18px}
+.owner-polished .owner-panel-head{padding:18px 20px;border-bottom:1px solid #edf2f8;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.owner-polished .owner-panel-head h2{font-size:16px;color:#30445b;margin:0 0 4px}
+.owner-polished .owner-panel-head p{font-size:11px;color:#8191a6;margin:0}
+.owner-polished .owner-panel .tw{border:0;border-radius:0;box-shadow:none}
+.owner-polished .owner-empty{text-align:center;padding:42px 20px;background:#fff}
+.owner-polished .owner-empty .empty-symbol{width:54px;height:54px;margin:0 auto 12px;border-radius:17px;background:#fff0f3;color:#ef6a83;display:grid;place-items:center;font-size:24px}
+.owner-polished .owner-empty h3{font-size:15px;color:#40536b;margin:0 0 6px}
+.owner-polished .owner-empty p{font-size:11px;color:#8a9ab0;margin:0}
+.owner-polished .message-card,.owner-polished .notification-card{position:relative;margin:0 0 12px;padding:18px 20px 18px 23px;background:#fff;border:1px solid #dce8f5;border-radius:14px;box-shadow:0 5px 18px #4367960c}
+.owner-polished .message-card:before,.owner-polished .notification-card:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 4px 4px 0;background:#f25f78}
+.owner-polished .message-meta,.owner-polished .notification-date{font-size:11px;color:#8a9ab0}
+.owner-polished .message-card p,.owner-polished .notification-card p{font-size:13px;color:#50647e;line-height:1.65;margin:11px 0 0;white-space:normal;overflow-wrap:anywhere}
+.owner-polished .notification-card.unread{background:#fffafd;border-color:#f5c9d2}
+.owner-polished .notification-title{font-size:13px;color:#30445b;font-weight:800}
+.owner-polished .profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.owner-polished .profile-grid form.card{margin:0;padding:22px}
+.owner-polished .profile-grid h3{font-size:16px;color:#30445b;margin:0 0 14px}
+.owner-polished .profile-grid label{font-size:11px;color:#61758e;margin:13px 0 6px}
+.owner-polished .profile-grid input{width:100%;padding:11px 12px;border:1px solid #dce8f5;border-radius:9px;font-size:12px;color:#40536b}
+.owner-polished .profile-grid input:disabled{background:#f6f9fd;color:#91a0b3}
+.owner-polished .profile-grid button{margin-top:7px;padding:10px 16px}
+@media(max-width:850px){.owner-polished .owner-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-polished .profile-grid{grid-template-columns:1fr}}
+@media(max-width:820px){.owner-polished .side{position:static;width:auto;border:0;border-radius:0 0 15px 15px}.owner-polished .side nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.owner-polished .main{margin-left:0;padding:20px 15px}}
+@media(max-width:520px){.owner-polished .owner-page-intro{align-items:flex-start;flex-direction:column}.owner-polished .owner-page-intro .hint{width:100%}.owner-polished .owner-stat-grid{gap:9px}.owner-polished .owner-stat{padding:13px}.owner-polished .owner-stat strong{font-size:19px}}

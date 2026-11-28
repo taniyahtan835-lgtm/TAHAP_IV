@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+  <!-- Mengatur karakter dan tampilan halaman agar responsif -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Judul halaman detail properti -->
+  <title>Detail Kos Cempaka — KosMate</title>
+
+  <!-- Menghubungkan font Inter dari Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Menghubungkan file CSS untuk ikon dan tampilan aplikasi -->
+  <link rel="stylesheet" href="../css/icons.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/kosmate-polish.css">
+  <link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+  <script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+    window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || {getItem() {return null;}, setItem() {return undefined;}, removeItem() {return undefined;}, clear() {return undefined;} };
+  </script>
+</head>
+
+<body class="">
+
+  <!-- Container utama aplikasi -->
+  <div class="app">
+
+    <!-- Sidebar sebagai menu navigasi utama pengguna -->
+    <aside class="sidebar">
+
+      <!-- Logo dan nama aplikasi yang mengarah ke halaman beranda -->
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">
+          <span class="ico i-home lg" aria-hidden="true"></span>
+        </span>
+        <span class="brand-name">KosMate</span>
+      </a>
+
+      <!-- Label kategori menu utama -->
+      <div class="menu-label">Menu Utama</div>
+
+      <!-- Daftar menu navigasi pengguna -->
+      <nav class="menu" aria-label="Menu utama">
+
+        <!-- Menu untuk kembali ke halaman beranda -->
+        <a href="dashboard.html">
+          <span class="ico i-home " aria-hidden="true"></span>
+          <span>Beranda</span>
+        </a>
+
+        <!-- Menu pencarian properti yang sedang aktif -->
+        <a href="semua-properti.html" class="active" aria-current="page">
+          <span class="ico i-search " aria-hidden="true"></span>
+          <span>Cari Properti</span>
+        </a>
+
+        <!-- Menu untuk melihat daftar properti favorit -->
+        <a href="favorit.html">
+          <span class="ico i-heart " aria-hidden="true"></span>
+          <span>Favorit</span>
+        </a>
+
+        <!-- Menu untuk melihat riwayat aktivitas pengguna -->
+        <a href="riwayat.html">
+          <span class="ico i-history " aria-hidden="true"></span>
+          <span>Riwayat</span>
+        </a>
+
+        <!-- Menu untuk mengelola profil pengguna -->
+        <a href="profil.html">
+          <span class="ico i-user " aria-hidden="true"></span>
+          <span>Profil</span>
+        </a>
+      </nav>
+
+      <!-- Bagian bawah sidebar yang berisi bantuan dan tombol keluar -->
+      <div class="sidebar-bottom">
+
+        <!-- Informasi bantuan untuk pengguna yang mencari properti -->
+        <div class="sidebar-help">
+          <strong>Butuh bantuan mencari?</strong>
+          Tim KosMate siap membantumu.
+          <br>
+          <a href="#">Hubungi kami →</a>
+        </div>
+
+        <!-- Tombol keluar untuk kembali ke halaman login -->
+        <a class="sidebar-logout" href="../index.html">
+          <span class="ico i-logout " aria-hidden="true"></span>
+          <span>Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Bagian utama halaman detail properti -->
+    <div class="main">
+
+      <!-- Header halaman yang menampilkan judul dan informasi pengguna -->
+      <header class="topbar">
+
+        <!-- Judul halaman detail properti -->
+        <span class="topbar-title">Detail Properti</span>
+
+        <!-- Bagian kanan header untuk notifikasi dan profil pengguna -->
+        <div class="topbar-right">
+
+          <!-- Container notifikasi pengguna -->
+          <div class="notif-wrap">
+
+            <!-- Tombol untuk membuka notifikasi -->
+            <button class="bell" aria-label="Notifikasi" type="button">
+              <span class="ico i-bell" aria-hidden="true"></span>
+            </button>
+
+            <!-- Tempat menampilkan daftar notifikasi secara dinamis -->
+            <div class="notif-panel" data-notif-panel></div>
+          </div>
+
+          <!-- Informasi akun pengguna yang sedang login -->
+          <div class="user-chip">
+
+            <!-- Avatar pengguna dengan inisial nama -->
+            <span class="avatar">AP</span>
+
+            <!-- Nama dan jenis akun pengguna -->
+            <span class="user-meta">
+              <b>Andi Pratama</b>
+              <span>Pencari Kos</span>
+            </span>
+
+            <!-- Ikon dropdown profil pengguna -->
+            <span class="ico i-chevron-down sm" aria-hidden="true"></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Konten utama halaman detail properti -->
+      <main class="content">
+
+        <!-- Breadcrumb untuk menunjukkan posisi halaman saat ini -->
+        <nav class="crumbs" aria-label="Breadcrumb">
+
+          <!-- Link untuk kembali ke halaman pencarian properti -->
+          <a href="semua-properti.html">← Cari Properti</a>
+
+          <!-- Pemisah navigasi breadcrumb -->
+          <span class="sep">/</span>
+
+          <!-- Informasi lokasi properti -->
+          <a href="#">Jakarta</a>
+
+          <!-- Pemisah navigasi breadcrumb -->
+          <span class="sep">/</span>
+
+          <!-- Nama properti yang sedang ditampilkan -->
+          <span class="current" style="color:var(--muted)">Kos Cempaka</span>
+        </nav>
+
+        <!-- Informasi kategori dan jumlah kamar yang tersedia -->
+        <div class="detail-meta">
+          <span>Kos Putra</span>
+          <span class="dot">•</span>
+          <span class="ok">4 kamar tersedia</span>
+        </div>
+
+        <!-- Bagian judul dan informasi utama properti -->
+        <div class="detail-head">
+          <div>
+
+            <!-- Nama properti yang dapat diperbarui secara dinamis -->
+            <h1 id="detailName">Kos Melati</h1>
+
+            <!-- Alamat properti dengan ID untuk pembaruan dinamis -->
+            <p class="detail-addr" id="detailAddress">Jl. Cendana No. 12, Ternate Tengah</p>
+
+            <!-- Informasi rating, jumlah ulasan, dan lokasi properti -->
+            <p class="detail-rate">
+              <span class="stars">★</span> 4.6
+              <span>•</span> 32 ulasan penghuni
+              <span>•</span> Jakarta
+            </p>
+          </div>
+
+          <!-- Tombol tindakan untuk menyimpan dan membagikan properti -->
+          <div class="detail-actions">
+
+            <!-- Tombol untuk menyimpan properti ke daftar favorit -->
+            <button class="btn js-save">
+              <span class="ico i-heart sm" aria-hidden="true"></span>Simpan
+            </button>
+
+            <!-- Tombol untuk membagikan tautan properti -->
+            <button class="btn" type="button" id="shareProperty">
+              <span class="ico i-share sm" aria-hidden="true"></span>Bagikan
+            </button>
+          </div>
+        </div>
+
+        <!-- Bagian galeri foto properti -->
+        <section class="gallery" aria-label="Galeri foto">
+
+          <!-- Gambar utama properti -->
+          <div class="gallery-main">
+            <img id="detailImage1" src="../images/kos-melati.jpg" alt="Foto utama kos">
+          </div>
+
+          <!-- Gambar tambahan dan tombol untuk membuka seluruh foto -->
+          <div class="gallery-side">
+            <img id="detailImage2" src="../images/kos-melati.jpg" alt="Sudut kamar" style="object-position:right">
+
+            <!-- Tombol untuk membuka galeri seluruh foto properti -->
+            <button class="btn" type="button" data-open-gallery>Lihat semua foto</button>
+          </div>
+        </section>
+
+        <!-- Navigasi tab untuk berpindah ke bagian informasi properti -->
+        <nav class="tabs" aria-label="Bagian halaman">
+          <a class="active" href="#tentang">Tentang</a>
+          <a href="#fasilitas">Fasilitas</a>
+          <a href="#lokasi">Lokasi</a>
+          <a href="#peraturan">Peraturan</a>
+          <a href="#ulasan">Ulasan</a>
+        </nav>
+
+        <!-- Grid yang membagi konten detail dan informasi pemilik properti -->
+        <div class="detail-grid">
+
+          <!-- Bagian utama yang menampilkan informasi lengkap properti -->
+          <article class="card detail-main">
+
+            <!-- Bagian informasi umum mengenai properti -->
+            <section class="sec" id="tentang">
+
+              <!-- Judul informasi properti dengan ID untuk pembaruan dinamis -->
+              <h2 id="detailAboutTitle">Tentang Kos Melati</h2>
+
+              <!-- Deskripsi mengenai kondisi dan lingkungan properti -->
+              <p id="detailDescription">
+                Kos nyaman dengan kamar bersih, lingkungan aman, dan fasilitas yang mendukung aktivitas sehari-hari.
+              </p>
+
+              <!-- Spesifikasi ukuran kamar, jenis kos, dan minimum masa sewa -->
+              <p class="spec">3 × 4 m &nbsp;•&nbsp; Kos Putra &nbsp;•&nbsp; Minimum sewa 1 bulan</p>
+            </section>
+
+            <!-- Bagian informasi fasilitas yang tersedia di dalam kamar -->
+            <section class="sec" id="fasilitas">
+
+              <!-- Judul daftar fasilitas kamar -->
+              <h2>Fasilitas kamar</h2>
+
+              <!-- Daftar fasilitas yang disediakan oleh pemilik kos -->
+              <ul class="fac-grid">
+                <li><span class="ico i-check " aria-hidden="true"></span>Wi-Fi</li>
+                <li><span class="ico i-check " aria-hidden="true"></span>AC</li>
+                <li><span class="ico i-check " aria-hidden="true"></span>Kamar mandi dalam</li>
+                <li><span class="ico i-check " aria-hidden="true"></span>Tempat tidur</li>
+                <li><span class="ico i-check " aria-hidden="true"></span>Lemari pakaian</li>
+                <li><span class="ico i-check " aria-hidden="true"></span>Meja dan kursi</li>
+              </ul>
+
+              <!-- Informasi untuk memeriksa fasilitas ketika melakukan survei -->
+              <p>Periksa kondisi dan kelengkapan fasilitas saat survei. Tanyakan kebutuhan khususmu langsung kepada
+                pemilik.</p>
+            </section>
+
+            <!-- Bagian informasi fasilitas yang digunakan bersama penghuni lain -->
+            <section class="sec">
+
+              <!-- Judul fasilitas bersama -->
+              <h2>Fasilitas bersama</h2>
+
+              <!-- Daftar fasilitas umum yang tersedia di lingkungan kos -->
+              <ul class="check-list">
+                <li><span class="ico i-check " aria-hidden="true"></span>Dapur bersama</li>
+                <li><span class="ico i-check " aria-hidden="true"></span>Akses air bersih</li>
+                <li><span class="ico i-check " aria-hidden="true"></span>Area jemur</li>
+                <li><span class="ico i-check " aria-hidden="true"></span>Keamanan lingkungan</li>
+              </ul>
+            </section>
+
+            <!-- Bagian informasi lokasi dan akses properti -->
+            <section class="sec" id="lokasi">
+
+              <!-- Judul bagian lokasi properti -->
+              <h2>Lokasi properti</h2>
+
+              <!-- Alamat dan wilayah lokasi properti -->
+              <p>Jl. Cempaka No. 6, Tebet<br>Jakarta • Alamat sesuai daftar properti</p>
+
+              <!-- Informasi fasilitas umum dan akses transportasi di sekitar properti -->
+              <p>Akses warung, minimarket, dan transportasi di sekitar lingkungan. Konfirmasi titik temu dan petunjuk
+                arah kepada pemilik sebelum datang.</p>
+
+              <!-- Link untuk melihat lokasi dan petunjuk arah -->
+              <a class="more" href="#">Lihat lokasi dan petunjuk arah →</a>
+            </section>
+
+            <!-- Bagian peraturan yang berlaku bagi penghuni kos -->
+            <section class="sec" id="peraturan">
+
+              <!-- Judul bagian peraturan hunian -->
+              <h2>Peraturan hunian</h2>
+
+              <!-- Daftar ketentuan yang harus dipatuhi oleh penghuni -->
+              <ul class="rules">
+                <li>Khusus penghuni putra.</li>
+                <li>Tamu wajib melapor dan tidak boleh menginap tanpa izin.</li>
+                <li>Dilarang merokok di dalam kamar dan membawa hewan peliharaan.</li>
+                <li>Jaga kebersihan serta ketenangan mulai pukul 22.00.</li>
+              </ul>
+            </section>
+
+            <!-- Bagian ulasan dan penilaian dari penghuni -->
+            <section class="sec" id="ulasan">
+
+              <!-- Judul bagian ulasan properti -->
+              <h2>Ulasan penghuni</h2>
+
+              <!-- Ringkasan nilai rating dan jumlah ulasan -->
+              <div class="review-score">
+                <b>4.6</b>
+                <span class="stars">★★★★★</span>
+                <span>Dari 32 ulasan penghuni</span>
+              </div>
+
+              <!-- Informasi ulasan dari salah satu penghuni -->
+              <div class="review-item">
+                <b>Nadia • Penghuni</b>
+                <small>10 April 2025</small>
+                <p>Kamar di Kos Cempaka nyaman dan sesuai penjelasan pemilik. Komunikasi mudah saat menanyakan
+                  fasilitas.</p>
+              </div>
+            </section>
+          </article>
+
+          <!-- Sidebar yang menampilkan informasi pemilik properti -->
+          <aside>
+
+            <!-- Kartu informasi kontak dan identitas pemilik -->
+            <div class="card detail-side">
+
+              <!-- Bagian informasi pemilik properti -->
+              <div class="side-sec">
+
+                <!-- Judul informasi pemilik -->
+                <h3>Pemilik properti</h3>
+
+                <!-- Nama pemilik yang dapat diperbarui secara dinamis -->
+                <p class="owner-name" id="detailOwner">Bapak Budi Santoso</p>
+
+                <!-- Keterangan bahwa pemilik sudah terverifikasi -->
+                <p class="owner-ok">
+                  <span class="ico i-check " aria-hidden="true"></span>Pemilik terverifikasi
+                </p>
+
+                <!-- Informasi waktu respons dan nomor telepon pemilik -->
+                <div class="owner-info">
+                  <span>Biasanya membalas dalam 1 jam</span>
+                  <span>Nomor telepon: 08•• •••• ••••</span>
+                </div>
+
+                <!-- Keterangan mengenai perlindungan informasi kontak pribadi -->
+                <p class="fine">Kontak pribadi dibagikan setelah pemilik memberikan izin.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <!-- Footer halaman yang berisi informasi hak cipta dan tautan bantuan -->
+      <footer class="footer">
+
+        <!-- Informasi hak cipta aplikasi KosMate -->
+        <span>© 2025 KosMate. Temukan tempat yang terasa seperti rumah.</span>
+
+        <!-- Navigasi tambahan pada bagian footer -->
+        <nav>
+          <a href="#">Bantuan</a>
+          <a href="#">Privasi</a>
+          <a href="#">Ketentuan</a>
+        </nav>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal untuk menampilkan seluruh foto properti -->
+  <div class="km-gallery-modal" id="kmGalleryModal" aria-hidden="true">
+
+    <!-- Background modal yang dapat diklik untuk menutup galeri -->
+    <div class="km-gallery-backdrop" data-close-gallery></div>
+
+    <!-- Dialog utama galeri foto -->
+    <section class="km-gallery-dialog" role="dialog" aria-modal="true" aria-label="Semua foto properti">
+
+      <!-- Header modal yang berisi judul dan tombol tutup -->
+      <header>
+        <h2>Semua Foto Properti</h2>
+        <button type="button" data-close-gallery aria-label="Tutup">×</button>
+      </header>
+
+      <!-- Container untuk menampilkan kumpulan foto properti -->
+      <div class="km-gallery-grid" id="kmGalleryGrid"></div>
+    </section>
+  </div>
+
+  <!-- Elemen untuk menampilkan pesan hasil proses berbagi tautan -->
+  <div class="km-share-toast" id="kmShareToast" role="status" aria-live="polite"></div>
+
+  <!-- Menghubungkan JavaScript utama aplikasi -->
+  <script src="../js/main.js"></script>
+
+  <!-- Script untuk meningkatkan fitur dan interaksi antarmuka -->
+  <script src="../js/enhance.js"></script>
+
+  <!-- Elemen untuk menampilkan pesan toast atau notifikasi singkat -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Background modal untuk menampilkan jendela profil -->
+  <div class="profile-modal-backdrop" id="profileModal">
+    <div class="profile-modal">
+
+      <!-- Tempat menampilkan konten modal secara dinamis -->
+      <div id="profileModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Script untuk menangani perbaikan tampilan dan fungsi -->
+  <script src="../js/fixes-v2.js"></script>
+  <script src="../js/ui-repairs.js"></script>
+
+  <!-- CSS tambahan untuk interaksi riwayat dan tampilan galeri foto -->
+  <style>
+    /* Mengatur elemen riwayat agar dapat diklik dan memberikan efek hover */
+    .history-click {
+      cursor: pointer
+    }
+
+    .history-click:hover {
+      background: #f7f9fc
+    }
+
+    .history-click:focus {
+      outline: 2px solid #ef7d70;
+      outline-offset: 2px
+    }
+
+    /* Mengatur tampilan modal galeri foto dan posisi background */
+    .km-gallery-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px
+    }
+
+    .km-gallery-modal.open {
+      display: flex
+    }
+
+    .km-gallery-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 20, 35, .72)
+    }
+
+    /* Mengatur ukuran, warna, dan tampilan kotak dialog galeri */
+    .km-gallery-dialog {
+      position: relative;
+      background: #fff;
+      border-radius: 18px;
+      width: min(900px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      padding: 22px
+    }
+
+    /* Mengatur posisi judul dan tombol tutup pada header galeri */
+    .km-gallery-dialog header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px
+    }
+
+    .km-gallery-dialog header h2 {
+      margin: 0;
+      font-size: 20px
+    }
+
+    .km-gallery-dialog header button {
+      border: 0;
+      background: #f1f3f6;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 25px;
+      cursor: pointer
+    }
+
+    /* Mengatur susunan gambar dalam galeri menggunakan CSS Grid */
+    .km-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px
+    }
+
+    /* Mengatur ukuran dan tampilan setiap gambar galeri */
+    .km-gallery-grid img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 10px
+    }
+
+    /* Mengatur tampilan pesan notifikasi setelah membagikan tautan */
+    .km-share-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #202938;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 10px;
+      z-index: 10000;
+      display: none
+    }
+
+    /* Menampilkan pesan notifikasi ketika class show ditambahkan */
+    .km-share-toast.show {
+      display: block
+    }
+  </style>
+
+  <!-- JavaScript untuk mengelola galeri foto dan fitur berbagi properti -->
+  <script>
+    (() => {
+
+      // Membuat fungsi singkat untuk memilih elemen HTML berdasarkan selector
+      const $ = s => document.querySelector(s);
+
+      // Mengambil elemen modal galeri dan container gambar
+      const modal = $('#kmGalleryModal'), grid = $('#kmGalleryGrid');
+
+      // Menyimpan daftar nama file gambar properti yang akan ditampilkan
+      const photos = ['kos-melati.jpg', 'kos-anggrek.jpg', 'kos-dahlia.jpg', 'kos-mawar.jpg', 'kos-lestari.jpg', 'kos-cempaka.jpg', 'kos-kenanga.jpg', 'kos-seruni.jpg', 'kos-sakura.jpg', 'kontrakan-sari.jpg'];
+
+      // Membuat elemen gambar secara dinamis berdasarkan daftar foto
+      grid.innerHTML = photos.map((f, i) => `<img src="../images/${f}" alt="Foto properti ${i + 1}" loading="lazy">`).join('');
+
+      // Menambahkan event klik pada tombol untuk membuka galeri
+      document.querySelectorAll('[data-open-gallery]').forEach(b => b.addEventListener('click', () => {
+
+        // Menampilkan modal galeri
+        modal.classList.add('open');
+
+        // Mengubah status aksesibilitas modal menjadi terlihat
+        modal.setAttribute('aria-hidden', 'false');
+
+        // Menonaktifkan scroll halaman ketika modal terbuka
+        document.body.style.overflow = 'hidden'
+      }));
+
+      // Menambahkan event klik pada seluruh tombol untuk menutup galeri
+      document.querySelectorAll('[data-close-gallery]').forEach(b => b.addEventListener('click', () => {
+
+        // Menyembunyikan modal galeri
+        modal.classList.remove('open');
+
+        // Mengubah status aksesibilitas modal menjadi tersembunyi
+        modal.setAttribute('aria-hidden', 'true');
+
+        // Mengembalikan scroll halaman seperti semula
+        document.body.style.overflow = ''
+      }));
+
+      // Menambahkan event keyboard untuk menangani tombol Escape
+      document.addEventListener('keydown', e => {
+
+        // Memeriksa apakah tombol Escape ditekan ketika modal sedang terbuka
+        if (e.key === 'Escape' && modal.classList.contains('open')) {
+
+          // Menutup modal galeri
+          modal.classList.remove('open');
+
+          // Mengubah status aksesibilitas modal menjadi tersembunyi
+          modal.setAttribute('aria-hidden', 'true');
+
+          // Mengembalikan scroll halaman seperti semula
+          document.body.style.overflow = ''
+        }
+      });
+
+      // Mengambil tombol berbagi properti dan elemen pesan notifikasi
+      const share = $('#shareProperty'), toast = $('#kmShareToast');
+
+      // Menambahkan event klik untuk menjalankan fitur berbagi properti
+      share?.addEventListener('click', async () => {
+
+        // Mengambil URL halaman properti yang sedang dibuka
+        const url = location.href;
+
+        // Mencoba menyalin tautan properti ke clipboard
+        try {
+
+          // Memeriksa ketersediaan Clipboard API dan koneksi aman
+          if (navigator.clipboard && window.isSecureContext) {
+
+            // Menyalin URL menggunakan Clipboard API
+            await navigator.clipboard.writeText(url)
+          } else {
+
+            // Membuat elemen textarea sementara untuk menyalin URL
+            const t = document.createElement('textarea');
+
+            // Mengisi textarea dengan URL halaman
+            t.value = url;
+
+            // Mengatur posisi textarea agar tidak mengganggu tampilan
+            t.style.position = 'fixed';
+            t.style.opacity = '0';
+
+            // Menambahkan textarea sementara ke halaman
+            document.body.appendChild(t);
+
+            // Memilih teks URL dan menjalankan perintah salin
+            t.select();
+            document.execCommand('copy');
+
+            // Menghapus textarea setelah proses penyalinan
+            t.remove()
+          }
+
+          // Menampilkan pesan bahwa tautan berhasil disalin
+          toast.textContent = 'Tautan properti berhasil disalin';
+
+        } catch (e) {
+
+          // Menampilkan pesan jika proses penyalinan otomatis gagal
+          toast.textContent = 'Tidak dapat menyalin otomatis. Salin tautan dari alamat browser.'
+        }
+
+        // Menampilkan notifikasi hasil proses berbagi tautan
+        toast.classList.add('show');
+
+        // Menyembunyikan notifikasi setelah 2600 milidetik
+        setTimeout(() => toast.classList.remove('show'), 2600)
+      });
+    })();
+  </script>
+
+  <!-- Script untuk menangani notifikasi secara real-time -->
+  <script src="../js/realtime-notifications.js"></script>
+
+  <!-- Script untuk menyelaraskan data properti antara pemilik dan pengguna -->
+  <script src="../js/owner-property-unifier.js"></script>
+
+  <!-- Script untuk memberikan animasi pada elemen aplikasi -->
+  <script src="../js/kosmate-motion.js"></script>
+
+  <!-- Script untuk meningkatkan fitur profil dan autentikasi -->
+  <script src="../js/auth-profile-enhancements.js"></script>
+
+
+  <script src="../backend/api-bridge.js" defer></script>
+  <script src="../backend/db-crud.js" defer></script>
+  <script src="../js/kos-public.js" defer></script>
+</body>
+</body>
+
+</html>

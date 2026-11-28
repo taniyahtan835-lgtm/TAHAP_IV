@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+    <!-- Mengatur karakter agar mendukung huruf dan simbol bahasa Indonesia -->
+    <meta charset="UTF-8">
+
+    <!-- Mengatur tampilan halaman agar responsif pada berbagai ukuran layar -->
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <!-- Judul halaman yang ditampilkan pada tab browser -->
+    <title>Tambah Kos Baru | KosMate</title>
+
+    <!-- Menghubungkan Google Fonts untuk menggunakan jenis huruf Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Menghubungkan file CSS untuk ikon -->
+    <link rel="stylesheet" href="../css/icons.css">
+
+    <!-- Menghubungkan file CSS utama aplikasi -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- Menghubungkan CSS tambahan untuk penyempurnaan tampilan KosMate -->
+    <link rel="stylesheet" href="../css/kosmate-polish.css">
+
+    <!-- Menghubungkan CSS tambahan untuk halaman autentikasi dan profil -->
+    <link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+
+<body>
+    <!-- Pembungkus utama seluruh tampilan aplikasi -->
+    <div class="app">
+
+        <!-- Sidebar sebagai menu navigasi utama pemilik kos -->
+        <aside class="sidebar">
+
+            <!-- Logo dan nama aplikasi yang mengarah ke halaman beranda pemilik -->
+            <a class="brand" href="dashboard-pemilik.html">
+                <span class="brand-mark">
+                    <span class="ico i-home lg"></span>
+                </span>
+                <span class="brand-name">KosMate</span>
+            </a>
+
+            <!-- Judul kelompok menu navigasi -->
+            <div class="menu-label">Menu Utama</div>
+
+            <!-- Daftar menu navigasi untuk pemilik kos -->
+            <nav class="menu">
+
+                <!-- Menu untuk membuka halaman beranda pemilik -->
+                <a href="dashboard-pemilik.html" class="">
+                    <span class="ico i-home" aria-hidden="true"></span>
+                    <span>Beranda</span>
+                </a>
+
+                <!-- Menu untuk mengelola data kos yang dimiliki -->
+                <a href="kelola-kos-pemilik.html" class="">
+                    <span class="ico i-building" aria-hidden="true"></span>
+                    <span>Kelola Kos</span>
+                </a>
+
+                <!-- Menu untuk melihat pesanan dan data penyewa -->
+                <a href="pesanan-penyewa.html" class="">
+                    <span class="ico i-calendar" aria-hidden="true"></span>
+                    <span>Pesanan/Penyewa</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman laporan -->
+                <a href="laporan-pemilik.html" class="">
+                    <span class="ico i-chart" aria-hidden="true"></span>
+                    <span>Laporan</span>
+                </a>
+
+                <!-- Menu untuk membuka halaman profil pemilik -->
+                <a href="profil-pemilik.html" class="">
+                    <span class="ico i-user" aria-hidden="true"></span>
+                    <span>Profil</span>
+                </a>
+            </nav>
+
+            <!-- Bagian bawah sidebar yang berisi bantuan dan tombol keluar -->
+            <div class="sidebar-bottom">
+
+                <!-- Informasi singkat mengenai pusat bantuan KosMate -->
+                <div class="sidebar-help soft">
+                    <strong>Pusat bantuan</strong>
+                    Tim KosMate siap membantumu.
+                </div>
+
+                <!-- Tombol untuk keluar dan kembali ke halaman utama aplikasi -->
+                <a class="sidebar-logout" href="../index.html">
+                    <span class="ico i-logout"></span>
+                    <span>Keluar</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Bagian utama halaman yang berada di sebelah sidebar -->
+        <div class="main">
+
+            <!-- Header bagian atas halaman -->
+            <header class="topbar">
+
+                <!-- Judul halaman yang sedang dibuka -->
+                <span class="topbar-title">Tambah Kos Baru</span>
+
+                <!-- Bagian kanan header yang berisi notifikasi dan profil pengguna -->
+                <div class="topbar-right">
+
+                    <!-- Pembungkus tombol notifikasi dan panel notifikasi -->
+                    <div class="notif-wrap">
+
+                        <!-- Tombol untuk membuka notifikasi -->
+                        <button class="bell has-dot" aria-label="Notifikasi" type="button">
+                            <span class="ico i-bell"></span>
+                        </button>
+
+                        <!-- Tempat menampilkan panel daftar notifikasi -->
+                        <div class="notif-panel" data-notif-panel></div>
+                    </div>
+
+                    <!-- Informasi singkat pengguna yang mengarah ke halaman profil -->
+                    <a class="user-chip" href="profil-pemilik.html">
+
+                        <!-- Inisial nama pengguna pada avatar -->
+                        <span class="avatar">BS</span>
+
+                        <!-- Nama dan peran pengguna yang sedang masuk -->
+                        <span class="user-meta">
+                            <b>Budi Santoso</b>
+                            <span>Pemilik Kos</span>
+                        </span>
+
+                        <!-- Ikon panah untuk menunjukkan menu profil -->
+                        <span class="ico i-chevron-down sm"></span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Konten utama halaman tambah kos -->
+            <main class="content">
+
+                <!-- Navigasi breadcrumb untuk menunjukkan posisi halaman -->
+                <nav class="crumbs">
+                    <a href="dashboard-pemilik.html">Beranda</a>
+                    <span class="sep">/</span>
+                    <span class="current">Tambah Kos Baru</span>
+                </nav>
+
+                <!-- Judul utama halaman -->
+                <h1 class="page-title">Tambah Kos Baru</h1>
+
+                <!-- Deskripsi singkat mengenai halaman -->
+                <p class="page-sub">Kelola informasi KosMate dengan mudah.</p>
+
+                <!-- Indikator tahapan pengisian formulir tambah kos -->
+                <div class="wizard-progress" id="wizardProgress">
+                    <span class="active">1. Informasi Kos</span>
+                    <span>2. Foto Kos</span>
+                    <span>3. Harga & Fasilitas</span>
+                    <span>4. Lokasi</span>
+                    <span>5. Daftar Kamar</span>
+                    <span>6. Konfirmasi Verifikasi</span>
+                </div>
+
+                <!-- Form utama untuk memasukkan seluruh informasi kos secara bertahap -->
+                <form id="ownerWizard">
+
+                    <!-- TAHAP 1: Form untuk mengisi informasi dasar kos -->
+                    <section class="card wizard-step active" data-wizard="1">
+
+                        <!-- Judul tahap pertama -->
+                        <h2>Informasi Kos</h2>
+
+                        <!-- Membagi input informasi dasar menjadi beberapa kolom -->
+                        <div class="form-grid">
+
+                            <!-- Input untuk memasukkan nama kos -->
+                            <div class="field">
+                                <label>Nama Kos</label>
+                                <input name="nama" required placeholder="Contoh: Kos Melati">
+                            </div>
+
+                            <!-- Pilihan tipe kos berdasarkan jenis penghuninya -->
+                            <div class="field">
+                                <label>Tipe Kos</label>
+                                <select name="tipe" required>
+                                    <option value="">Pilih tipe kos</option>
+                                    <option>Putri</option>
+                                    <option>Putra</option>
+                                    <option>Campur</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Input untuk menjelaskan kondisi, aturan, dan keunggulan kos -->
+                        <div class="field">
+                            <label>Deskripsi Kos</label>
+                            <textarea name="deskripsi" required placeholder="Jelaskan suasana, aturan, dan keunggulan kos"></textarea>
+                        </div>
+
+                        <!-- Pemberitahuan agar pemilik mengisi informasi sesuai kondisi sebenarnya -->
+                        <div class="notice">
+                            Pastikan nama kos, tipe, dan deskripsi sesuai dengan kondisi properti.
+                        </div>
+                    </section>
+
+                    <!-- TAHAP 2: Form untuk mengunggah foto-foto kos -->
+                    <section class="card wizard-step" data-wizard="2">
+
+                        <!-- Judul tahap kedua -->
+                        <h2>Foto Kos</h2>
+
+                        <!-- Petunjuk mengenai foto yang perlu diunggah -->
+                        <p>Unggah foto utama, kamar, kamar mandi, dan fasilitas umum.</p>
+
+                        <!-- Kumpulan area unggah foto kos -->
+                        <div class="upload-grid">
+
+                            <!-- Area unggah foto utama properti -->
+                            <label class="upload-tile">
+                                <span class="upload-icon">＋</span>
+                                <b>Foto utama kos</b>
+                                <small>Pilih foto utama properti</small>
+
+                                <!-- Input file untuk memilih foto utama -->
+                                <input name="fotoUtama" type="file" accept="image/*">
+
+                                <!-- Tempat menampilkan pratinjau foto utama -->
+                                <img class="upload-preview" alt="Pratinjau foto utama">
+                            </label>
+
+                            <!-- Area unggah foto tampak depan bangunan kos -->
+                            <label class="upload-tile">
+                                <span class="upload-icon">＋</span>
+                                <b>Foto tampak depan</b>
+                                <small>Pilih foto bagian depan</small>
+
+                                <!-- Input file untuk memilih foto bagian depan -->
+                                <input name="fotoDepan" type="file" accept="image/*">
+
+                                <!-- Tempat menampilkan pratinjau foto tampak depan -->
+                                <img class="upload-preview" alt="Pratinjau tampak depan">
+                            </label>
+
+                            <!-- Area unggah foto bagian dalam kamar -->
+                            <label class="upload-tile">
+                                <span class="upload-icon">＋</span>
+                                <b>Foto kamar</b>
+                                <small>Pilih foto kamar kos</small>
+
+                                <!-- Input file untuk memilih foto kamar -->
+                                <input name="fotoKamar" type="file" accept="image/*">
+
+                                <!-- Tempat menampilkan pratinjau foto kamar -->
+                                <img class="upload-preview" alt="Pratinjau foto kamar">
+                            </label>
+
+                            <!-- Area unggah foto fasilitas umum yang tersedia -->
+                            <label class="upload-tile">
+                                <span class="upload-icon">＋</span>
+                                <b>Foto fasilitas umum</b>
+                                <small>Pilih foto fasilitas</small>
+
+                                <!-- Input file untuk memilih foto fasilitas umum -->
+                                <input name="fotoFasilitas" type="file" accept="image/*">
+
+                                <!-- Tempat menampilkan pratinjau foto fasilitas umum -->
+                                <img class="upload-preview" alt="Pratinjau fasilitas umum">
+                            </label>
+                        </div>
+
+                        <!-- Pemberitahuan mengenai keaslian foto dan fungsi unggahan -->
+                        <div class="notice">
+                            Gunakan foto asli dan jelas. Unggahan pada prototype ini hanya pratinjau browser.
+                        </div>
+                    </section>
+
+                    <!-- TAHAP 3: Form untuk mengisi harga dan fasilitas kos -->
+                    <section class="card wizard-step" data-wizard="3">
+
+                        <!-- Judul tahap ketiga -->
+                        <h2>Harga dan Fasilitas</h2>
+
+                        <!-- Mengelompokkan input harga kos ke dalam beberapa kolom -->
+                        <div class="form-grid">
+
+                            <!-- Input harga sewa kos untuk periode bulanan -->
+                            <div class="field">
+                                <label>Harga per bulan</label>
+                                <input name="hargaBulan" required type="number" min="0" placeholder="750000">
+                            </div>
+
+                            <!-- Input harga sewa kos untuk periode mingguan -->
+                            <div class="field">
+                                <label>Harga per minggu</label>
+                                <input name="hargaMinggu" type="number" min="0" placeholder="200000">
+                            </div>
+
+                            <!-- Input harga sewa kos untuk periode harian -->
+                            <div class="field">
+                                <label>Harga per hari</label>
+                                <input name="hargaHari" type="number" min="0" placeholder="50000">
+                            </div>
+
+                            <!-- Input jumlah deposit atau uang jaminan kos -->
+                            <div class="field">
+                                <label>Deposit</label>
+                                <input name="deposit" type="number" min="0" placeholder="750000">
+                            </div>
+                        </div>
+
+                        <!-- Judul bagian pilihan fasilitas kos -->
+                        <h3>Fasilitas yang tersedia</h3>
+
+                        <!-- Daftar fasilitas yang dapat dipilih menggunakan checkbox -->
+                        <div class="detail-facilities">
+
+                            <!-- Checkbox untuk menandai ketersediaan Wi-Fi -->
+                            <label><input type="checkbox" name="fasilitas" value="wi-fi"> Wi-Fi</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan AC -->
+                            <label><input type="checkbox" name="fasilitas" value="ac"> AC</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan kamar mandi dalam -->
+                            <label><input type="checkbox" name="fasilitas" value="kamar-mandi-dalam"> Kamar mandi dalam</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan kasur -->
+                            <label><input type="checkbox" name="fasilitas" value="kasur"> Kasur</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan lemari pakaian -->
+                            <label><input type="checkbox" name="fasilitas" value="lemari-pakaian"> Lemari pakaian</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan meja dan kursi -->
+                            <label><input type="checkbox" name="fasilitas" value="meja-dan-kursi"> Meja dan kursi</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan lampu -->
+                            <label><input type="checkbox" name="fasilitas" value="lampu"> Lampu</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan area jemur -->
+                            <label><input type="checkbox" name="fasilitas" value="area-jemur"> Area jemur</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan parkir motor -->
+                            <label><input type="checkbox" name="fasilitas" value="parkir-motor"> Parkir motor</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan parkir mobil -->
+                            <label><input type="checkbox" name="fasilitas" value="parkir-mobil"> Parkir mobil</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan CCTV -->
+                            <label><input type="checkbox" name="fasilitas" value="cctv"> CCTV</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan dapur bersama -->
+                            <label><input type="checkbox" name="fasilitas" value="dapur-bersama"> Dapur bersama</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan air bersih -->
+                            <label><input type="checkbox" name="fasilitas" value="air-bersih"> Air bersih</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan kulkas -->
+                            <label><input type="checkbox" name="fasilitas" value="kulkas"> Kulkas</label>
+
+                            <!-- Checkbox untuk menandai ketersediaan area tamu -->
+                            <label><input type="checkbox" name="fasilitas" value="area-tamu"> Area tamu</label>
+
+                            <!-- Checkbox untuk menandai akses kos selama 24 jam -->
+                            <label><input type="checkbox" name="fasilitas" value="akses-24-jam"> Akses 24 jam</label>
+                        </div>
+                    </section>
+
+                    <!-- TAHAP 4: Form untuk mengisi alamat dan informasi lokasi kos -->
+                    <section class="card wizard-step" data-wizard="4">
+
+                        <!-- Judul tahap keempat -->
+                        <h2>Lokasi Kos</h2>
+
+                        <!-- Input alamat lengkap properti -->
+                        <div class="field">
+                            <label>Alamat lengkap</label>
+                            <textarea name="alamat" required placeholder="Nama jalan, nomor bangunan, RT/RW"></textarea>
+                        </div>
+
+                        <!-- Mengelompokkan input wilayah administratif dan petunjuk lokasi -->
+                        <div class="form-grid">
+
+                            <!-- Input provinsi tempat kos berada -->
+                            <div class="field">
+                                <label>Provinsi</label>
+                                <input name="provinsi" required value="Maluku Utara">
+                            </div>
+
+                            <!-- Input nama kota atau kabupaten -->
+                            <div class="field">
+                                <label>Kota/Kabupaten</label>
+                                <input name="kota" required placeholder="Kota Ternate">
+                            </div>
+
+                            <!-- Input nama kecamatan -->
+                            <div class="field">
+                                <label>Kecamatan</label>
+                                <input name="kecamatan" required placeholder="Ternate Tengah">
+                            </div>
+
+                            <!-- Input kode pos lokasi kos -->
+                            <div class="field">
+                                <label>Kode Pos</label>
+                                <input name="kodePos" required placeholder="97716">
+                            </div>
+
+                            <!-- Input nama kelurahan -->
+                            <div class="field">
+                                <label>Kelurahan</label>
+                                <input name="kelurahan" placeholder="Nama kelurahan">
+                            </div>
+
+                            <!-- Input patokan untuk memudahkan pencarian lokasi -->
+                            <div class="field">
+                                <label>Patokan lokasi</label>
+                                <input name="patokan" placeholder="Dekat kampus/pusat kota">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- TAHAP 5: Form untuk menambahkan data kamar ke dalam daftar kamar kos -->
+                    <section class="card wizard-step" data-wizard="5">
+
+                        <!-- Judul tahap kelima -->
+                        <h2>Daftar Kamar</h2>
+
+                        <!-- Mengelompokkan input informasi kamar -->
+                        <div class="form-grid">
+
+                            <!-- Input nomor atau identitas kamar -->
+                            <div class="field">
+                                <label>Nomor kamar</label>
+                                <input id="roomNo" placeholder="101">
+                            </div>
+
+                            <!-- Pilihan tipe kamar berdasarkan kategori yang tersedia -->
+                            <div class="field">
+                                <label>Tipe kamar</label>
+                                <select id="roomType">
+                                    <option>Standar</option>
+                                    <option>Deluxe</option>
+                                    <option>Superior</option>
+                                </select>
+                            </div>
+
+                            <!-- Input harga sewa kamar untuk periode bulanan -->
+                            <div class="field">
+                                <label>Harga kamar per bulan</label>
+                                <input id="roomPrice" type="number" min="0" placeholder="750000">
+                            </div>
+
+                            <!-- Pilihan status ketersediaan kamar -->
+                            <div class="field">
+                                <label>Status</label>
+                                <select id="roomStatus">
+                                    <option>Tersedia</option>
+                                    <option>Terisi</option>
+                                </select>
+                            </div>
+
+                            <!-- Input untuk mengunggah foto kamar -->
+                            <div class="field">
+                                <label>Foto kamar</label>
+                                <input id="roomPhoto" type="file" accept="image/*">
+                            </div>
+                        </div>
+
+                        <!-- Bagian tombol untuk menyimpan data kamar yang telah diisi -->
+                        <div class="room-save-wrap">
+
+                            <!-- Tombol untuk menyimpan dan menambahkan kamar ke daftar -->
+                            <button class="btn btn-light btn-room-save" type="button" id="saveRoom">
+                                <span aria-hidden="true">＋</span>
+                                <span>Simpan & Tambah Kamar</span>
+                            </button>
+
+                            <!-- Petunjuk penggunaan tombol simpan kamar -->
+                            <p class="room-save-help">
+                                Klik tombol ini untuk menyimpan kamar yang sudah diisi ke daftar kamar kos.
+                            </p>
+                        </div>
+
+                        <!-- Tempat menampilkan daftar kamar yang sudah ditambahkan -->
+                        <div id="roomDrafts" style="margin-top:14px"></div>
+                    </section>
+
+                    <!-- TAHAP 6: Bagian pemeriksaan dan pengajuan verifikasi data kos -->
+                    <section class="card wizard-step" data-wizard="6">
+
+                        <!-- Judul tahap konfirmasi -->
+                        <h2>Konfirmasi dan Ajukan Verifikasi</h2>
+
+                        <!-- Pemberitahuan mengenai pemeriksaan data sebelum pengajuan -->
+                        <div class="notice">
+                            Periksa kembali informasi kos, foto, harga, fasilitas, lokasi, dan daftar kamar.
+                            Setelah diajukan, KosMate akan menunggu persetujuan Super Admin sebelum properti ditayangkan.
+                        </div>
+
+                        <!-- Tempat menampilkan ringkasan data kos sebelum dikirim -->
+                        <div id="wizardSummary"></div>
+
+                        <!-- Checkbox persetujuan bahwa informasi properti benar dan dapat diverifikasi -->
+                        <label class="check">
+                            <input type="checkbox" required>
+                            Saya menyatakan informasi properti benar dan dapat diverifikasi.
+                        </label>
+                    </section>
+
+                    <!-- Tombol navigasi untuk berpindah antar tahapan formulir -->
+                    <div class="actions" style="justify-content:space-between;margin-top:15px">
+
+                        <!-- Tombol untuk kembali ke tahapan sebelumnya -->
+                        <button class="btn btn-light" type="button" id="wizardPrev">
+                            Sebelumnya
+                        </button>
+
+                        <!-- Tombol untuk melanjutkan ke tahapan berikutnya -->
+                        <button class="btn btn-primary" type="button" id="wizardNext">
+                            Selanjutnya
+                        </button>
+                    </div>
+                </form>
+            </main>
+
+            <!-- Footer halaman yang berisi hak cipta dan tautan informasi -->
+            <footer class="footer">
+
+                <!-- Informasi hak cipta aplikasi KosMate -->
+                <span>© 2026 KosMate. Temukan hunian yang tepat.</span>
+
+                <!-- Navigasi menuju halaman bantuan dan kebijakan privasi -->
+                <nav>
+                    <a href="#">Pusat bantuan</a>
+                    <a href="#">Kebijakan privasi</a>
+                </nav>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Elemen untuk menampilkan pesan sementara atau notifikasi kepada pengguna -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Lapisan latar belakang untuk modal profil atau jendela informasi -->
+    <div class="profile-modal-backdrop" id="profileModal">
+
+        <!-- Kotak utama yang menampung isi modal -->
+        <div class="profile-modal">
+
+            <!-- Tempat menampilkan konten modal -->
+            <div id="profileModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Menghubungkan JavaScript utama untuk fungsi umum aplikasi -->
+    <script src="../js/main.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk fitur penyempurnaan tampilan dan interaksi -->
+    <script src="../js/enhance.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk perbaikan fungsi atau tampilan tambahan -->
+    <script src="../js/fixes-v2.js"></script>
+
+    <!-- Menghubungkan JavaScript khusus untuk proses formulir tambah kos bertahap -->
+    <script src="../js/owner-wizard.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk perbaikan komponen antarmuka -->
+    <script src="../js/ui-repairs.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk proses persetujuan dan verifikasi properti -->
+    <script src="../js/property-approval.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk fitur notifikasi secara real-time -->
+    <script src="../js/realtime-notifications.js"></script>
+
+    <!-- Menghubungkan JavaScript untuk efek animasi pada aplikasi -->
+    <script src="../js/kosmate-motion.js"></script>
+
+    <!-- Menghubungkan JavaScript tambahan untuk fitur autentikasi dan profil -->
+    <script src="../js/auth-profile-enhancements.js"></script>
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>

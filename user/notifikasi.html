@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- KosMate Preview Bridge: Live Server menjadi pintu masuk, Apache/XAMPP memproses halaman dan API PHP. -->
+<script id="kosmate-preview-bridge">
+(function () {
+  var host = window.location.hostname;
+  var port = window.location.port;
+  var isLocal = host === 'localhost' || host === '127.0.0.1';
+  var isLiveServer = isLocal && /^55\d{2}$/.test(port);
+  if (!isLiveServer) return;
+
+  // Mendukung Live Server yang dibuka dari folder project atau dari folder induknya.
+  var path = window.location.pathname || '/';
+  var marker = '/KosMate-Lengkap/';
+  var markerAt = path.indexOf(marker);
+  var relativePath = markerAt >= 0
+    ? path.slice(markerAt + marker.length)
+    : path.replace(/^\/+/, '');
+  var destination = 'http://localhost/KosMate-Lengkap/' + relativePath +
+    window.location.search + window.location.hash;
+
+  // Hindari loop jika halaman sudah berada di alamat Apache.
+  window.location.replace(destination);
+})();
+</script>
+
+<!-- Mengatur karakter agar mendukung berbagai huruf dan simbol -->
+<meta charset="UTF-8">
+
+<!-- Mengatur tampilan halaman agar responsif pada berbagai ukuran layar -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<!-- Menentukan judul halaman yang ditampilkan pada tab browser -->
+<title>Notifikasi | KosMate</title>
+
+<!-- Menghubungkan font Inter dari Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Menghubungkan stylesheet untuk ikon dan tampilan utama website -->
+<link rel="stylesheet" href="../css/icons.css">
+<link rel="stylesheet" href="../css/style.css">
+
+<!-- Menghubungkan stylesheet tambahan untuk penyempurnaan tampilan KosMate -->
+<link rel="stylesheet" href="../css/kosmate-polish.css">
+
+<!-- Menghubungkan stylesheet tambahan untuk halaman autentikasi dan profil -->
+<link rel="stylesheet" href="../css/auth-profile-enhancements.css">
+<script>/* Penyimpanan browser dinonaktifkan. Data aplikasi harus melalui PHP/MySQL. */
+window.KosMateNoLocalStorage = window.KosMateNoLocalStorage || { getItem(){ return null; }, setItem(){ return undefined; }, removeItem(){ return undefined; }, clear(){ return undefined; } };
+</script>
+</head>
+
+<body>
+<!-- Pembungkus utama seluruh tampilan aplikasi -->
+<div class="app">
+
+<!-- Sidebar sebagai navigasi utama aplikasi -->
+<aside class="sidebar">
+
+<!-- Logo dan nama brand yang mengarah ke halaman dashboard -->
+<a class="brand" href="dashboard.html">
+<span class="brand-mark">
+<span class="ico i-home lg"></span>
+</span>
+<span class="brand-name">KosMate</span>
+</a>
+
+<!-- Judul kelompok menu navigasi -->
+<div class="menu-label">Menu Utama</div>
+
+<!-- Daftar menu navigasi untuk pengguna pencari kos -->
+<nav class="menu">
+
+<!-- Menu untuk membuka halaman beranda -->
+<a href="dashboard.html" class="">
+<span class="ico i-home" aria-hidden="true"></span>
+<span>Beranda</span>
+</a>
+
+<!-- Menu untuk mencari properti atau kos -->
+<a href="semua-properti.html" class="">
+<span class="ico i-search" aria-hidden="true"></span>
+<span>Cari Properti</span>
+</a>
+
+<!-- Menu untuk melihat properti yang telah ditambahkan ke favorit -->
+<a href="favorit.html" class="">
+<span class="ico i-heart" aria-hidden="true"></span>
+<span>Favorit</span>
+</a>
+
+<!-- Menu untuk melihat riwayat aktivitas pengguna -->
+<a href="riwayat.html" class="">
+<span class="ico i-history" aria-hidden="true"></span>
+<span>Riwayat</span>
+</a>
+
+<!-- Menu untuk membuka halaman profil pengguna -->
+<a href="profil.html" class="">
+<span class="ico i-user" aria-hidden="true"></span>
+<span>Profil</span>
+</a>
+</nav>
+
+<!-- Bagian bawah sidebar yang berisi bantuan dan tombol keluar -->
+<div class="sidebar-bottom">
+
+<!-- Informasi bantuan untuk pengguna yang membutuhkan rekomendasi kos -->
+<div class="sidebar-help soft">
+<strong>Butuh bantuan mencari?</strong>Tim KosMate siap membantumu.
+</div>
+
+<!-- Tombol untuk keluar dari halaman aplikasi dan kembali ke halaman utama -->
+<a class="sidebar-logout" href="../index.html">
+<span class="ico i-logout"></span>
+<span>Keluar</span>
+</a>
+</div>
+</aside>
+
+<!-- Bagian utama aplikasi yang menampung header, konten, dan footer -->
+<div class="main">
+
+<!-- Header bagian atas halaman -->
+<header class="topbar">
+
+<!-- Menampilkan judul halaman saat ini -->
+<span class="topbar-title">Notifikasi</span>
+
+<!-- Bagian kanan header yang berisi notifikasi dan informasi pengguna -->
+<div class="topbar-right">
+
+<!-- Pembungkus ikon lonceng dan panel notifikasi -->
+<div class="notif-wrap">
+
+<!-- Tombol untuk membuka panel notifikasi -->
+<button class="bell has-dot" aria-label="Notifikasi" type="button">
+<span class="ico i-bell"></span>
+</button>
+
+<!-- Tempat menampilkan daftar notifikasi pada panel dropdown -->
+<div class="notif-panel" data-notif-panel></div>
+</div>
+
+<!-- Menampilkan informasi pengguna dan tautan menuju halaman profil -->
+<a class="user-chip" href="profil.html">
+<span class="avatar">AP</span>
+<span class="user-meta">
+<b>Andi Pratama</b>
+<span>Pencari Kos</span>
+</span>
+<span class="ico i-chevron-down sm"></span>
+</a>
+</div>
+</header>
+
+<!-- Bagian konten utama halaman notifikasi -->
+<main class="content">
+
+<!-- Navigasi breadcrumb untuk menunjukkan posisi halaman saat ini -->
+<nav class="crumbs">
+<a href="dashboard.html">Beranda</a>
+<span class="sep">/</span>
+<span class="current">Notifikasi</span>
+</nav>
+
+<!-- Judul utama halaman notifikasi -->
+<h1 class="page-title">Notifikasi</h1>
+
+<!-- Tombol untuk menandai seluruh notifikasi sebagai sudah dibaca -->
+<button type="button" class="btn btn-light" data-read-all-page>Tandai semua dibaca</button>
+
+<!-- Penjelasan singkat mengenai isi halaman notifikasi -->
+<p class="page-sub">Informasi akun dan aktivitas KosMate kamu.</p>
+
+<!-- Tab untuk memfilter daftar notifikasi berdasarkan status pembacaan -->
+<div class="tabs">
+
+<!-- Menampilkan seluruh notifikasi tanpa membedakan status -->
+<button class="tab active" data-notif-filter="all">Semua</button>
+
+<!-- Menampilkan notifikasi yang belum dibaca -->
+<button class="tab" data-notif-filter="unread">Belum dibaca</button>
+
+<!-- Menampilkan notifikasi yang sudah dibaca -->
+<button class="tab" data-notif-filter="read">Sudah dibaca</button>
+</div>
+
+<!-- Wadah utama untuk menampilkan seluruh daftar notifikasi -->
+<section class="history-card" id="notificationList">
+
+<!-- Notifikasi pertama dengan status belum dibaca -->
+<div class="history-row unread" data-read="false">
+
+<!-- Ikon kalender sebagai penanda notifikasi jadwal survei -->
+<div class="hist-icon">
+<span class="ico i-calendar"></span>
+</div>
+
+<!-- Informasi judul, isi, dan waktu notifikasi -->
+<div class="history-row-main">
+<b>Jadwal survei menunggu konfirmasi</b>
+<small>Kos Melati · Pemilik akan mengonfirmasi jadwal kunjunganmu.</small>
+<small>Hari ini, 09.30</small>
+</div>
+
+<!-- Tombol untuk menandai notifikasi pertama sebagai sudah dibaca -->
+<button class="btn btn-light" data-mark-read>Baca</button>
+</div>
+
+<!-- Notifikasi kedua dengan status belum dibaca -->
+<div class="history-row unread" data-read="false">
+
+<!-- Ikon hati sebagai penanda notifikasi properti favorit -->
+<div class="hist-icon">
+<span class="ico i-heart"></span>
+</div>
+
+<!-- Informasi mengenai perubahan pada properti favorit -->
+<div class="history-row-main">
+<b>Properti favorit diperbarui</b>
+<small>Kos Anggrek memiliki kamar baru yang tersedia.</small>
+<small>Kemarin, 14.20</small>
+</div>
+
+<!-- Tombol untuk menandai notifikasi kedua sebagai sudah dibaca -->
+<button class="btn btn-light" data-mark-read>Baca</button>
+</div>
+
+<!-- Notifikasi ketiga dengan status sudah dibaca -->
+<div class="history-row" data-read="true">
+
+<!-- Ikon centang sebagai penanda notifikasi yang telah dibaca -->
+<div class="hist-icon">
+<span class="ico i-check"></span>
+</div>
+
+<!-- Informasi sambutan untuk pengguna baru KosMate -->
+<div class="history-row-main">
+<b>Selamat datang di KosMate</b>
+<small>Akunmu berhasil dibuat. Lengkapi profil untuk pengalaman yang lebih baik.</small>
+<small>10 April 2025</small>
+</div>
+
+<!-- Label yang menunjukkan bahwa notifikasi telah dibaca -->
+<span class="tag">Dibaca</span>
+</div>
+</section>
+</main>
+
+<!-- Footer yang menampilkan hak cipta dan tautan informasi -->
+<footer class="footer">
+
+<!-- Informasi hak cipta website KosMate -->
+<span>© 2026 KosMate. Temukan hunian yang tepat.</span>
+
+<!-- Navigasi menuju pusat bantuan dan kebijakan privasi -->
+<nav>
+<a href="#">Pusat bantuan</a>
+<a href="#">Kebijakan privasi</a>
+</nav>
+</footer>
+</div>
+</div>
+
+<!-- Elemen untuk menampilkan pesan singkat atau pemberitahuan toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Latar belakang modal untuk menampilkan jendela pop-up profil -->
+<div class="profile-modal-backdrop" id="profileModal">
+
+<!-- Kotak utama modal profil -->
+<div class="profile-modal">
+
+<!-- Tempat untuk menampilkan isi modal profil secara dinamis -->
+<div id="profileModalContent"></div>
+</div>
+</div>
+
+<!-- Menghubungkan JavaScript utama untuk menjalankan fungsi aplikasi -->
+<script src="../js/main.js"></script>
+
+<!-- Menghubungkan JavaScript untuk meningkatkan interaksi dan tampilan halaman -->
+<script src="../js/enhance.js"></script>
+
+<!-- Menghubungkan JavaScript untuk perbaikan dan penyempurnaan fungsi website -->
+<script src="../js/fixes-v2.js"></script>
+
+<!-- Menghubungkan JavaScript untuk mengelola notifikasi secara real-time -->
+<script src="../js/realtime-notifications.js"></script>
+
+<!-- Menghubungkan JavaScript untuk mengatur animasi halaman -->
+<script src="../js/kosmate-motion.js"></script>
+
+<!-- Menghubungkan JavaScript tambahan untuk penyempurnaan autentikasi dan profil -->
+<script src="../js/auth-profile-enhancements.js"></script>
+
+
+<script src="../backend/api-bridge.js" defer></script>
+<script src="../backend/db-crud.js" defer></script>
+</body>
+</html>
